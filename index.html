@@ -14,27 +14,29 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="UmmahWorks — Jobs, businesses, and barakah for the Ummah">
 <meta name="twitter:description" content="Prayer-friendly jobs, Muslim companies, a business directory, events, and courses. By Al-Islam MD.">
-<link rel="stylesheet" href="styles.css?v=2026.12.11.3">
+<link rel="stylesheet" href="styles.css?v=2026.12.11.4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23052e22'/%3E%3Cpath d='M18 14v20a14 14 0 0 0 28 0V14h-8v20a6 6 0 0 1-12 0V14z' fill='%23d4af37'/%3E%3C/svg%3E">
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="#top" aria-label="UmmahWorks home">
+    <a class="brand" href="#/home" aria-label="UmmahWorks home">
       <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#d4af37"/><path d="M18 14v20a14 14 0 0 0 28 0V14h-8v20a6 6 0 0 1-12 0V14z" fill="#052e22"/></svg>
       <span>Ummah<strong>Works</strong></span>
     </a>
     <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">Menu</button>
     <nav id="mainNav" class="main-nav" aria-label="Main navigation">
-      <a href="#jobs">Jobs</a>
-      <a href="#companies">Companies</a>
-      <a href="#directory">Directory</a>
-      <a href="#events">Events &amp; Courses</a>
-      <a href="#review" id="reviewNav" hidden>Review Queue</a>
+      <a href="#/home" data-route-link="home">Home</a>
+      <a href="#/jobs" data-route-link="jobs">Jobs</a>
+      <a href="#/companies" data-route-link="companies">Companies</a>
+      <a href="#/directory" data-route-link="directory">Directory</a>
+      <a href="#/events" data-route-link="events">Events &amp; Courses</a>
+      <a href="#/products" data-route-link="products">Products &amp; Deals</a>
+      <a href="#/review" data-route-link="review" id="reviewNav" hidden>Review Queue</a>
       <button class="nav-signin" id="signInBtn" type="button">Sign in</button>
       <button class="nav-signin" id="signOutBtn" type="button" hidden>Sign out</button>
-      <a href="#post-job" class="nav-cta">Post a Job</a>
+      <a href="#/post-job" data-route-link="post-job" class="nav-cta">Post a Job</a>
     </nav>
   </div>
 </header>
@@ -45,7 +47,7 @@
 </div>
 
 <main id="main">
-<section class="hero" id="top">
+<section class="hero page" data-page="home" id="top">
   <div class="wrap hero-grid">
     <div>
       <p class="eyebrow">By Al-Islam MD · Muslim Developers</p>
@@ -63,21 +65,22 @@
         <button class="btn btn-gold" type="submit">Search jobs</button>
       </form>
       <div class="hero-actions">
-        <a class="btn btn-outline-light" href="#post-job">I am hiring</a>
+        <a class="btn btn-outline-light" href="#/post-job">I am hiring</a>
         <button class="btn btn-outline-light" id="heroSignInBtn" type="button">Create account</button>
         <span class="saved-pill" aria-live="polite">Saved jobs: <strong id="savedCount">0</strong></span>
       </div>
     </div>
     <aside class="hero-card" aria-label="Featured company">
       <p class="card-label">Featured company</p>
-      <h2>Al-Islam MD</h2>
-      <p>Muslim-led web development for masjids, madrasahs, schools, nonprofits, and businesses. Home of the free Al-Quran Al Ghani website.</p>
+      <h2 id="featuredName">Al-Islam MD</h2>
+      <p id="featuredAbout">Muslim-led web development for masjids, madrasahs, schools, nonprofits, and businesses. Home of the free Al-Quran Al Ghani website.</p>
       <ul class="check-list">
         <li>Business websites from $100</li>
         <li>Hifz, Madrasah &amp; School websites $50–$100+</li>
         <li>Developing Webskill Course $50</li>
       </ul>
-      <a class="btn btn-gold" href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Visit Al-Islam MD</a>
+      <a class="btn btn-gold" id="featuredWebsite" href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Visit Al-Islam MD</a>
+      <button class="btn btn-outline-light edit-listing-btn" type="button" data-edit-alislam hidden>Edit Al-Islam MD listing</button>
     </aside>
   </div>
   <div class="wrap stats" aria-label="Platform statistics">
@@ -89,7 +92,21 @@
   <p class="wrap demo-note">Real listings only. New jobs, companies, directory entries, and events stay hidden until an Al-Islam MD employee or admin approves them.</p>
 </section>
 
-<section class="section" id="jobs">
+<section class="section page" data-page="home" id="homePreviews">
+  <div class="wrap">
+    <p class="eyebrow dark">Explore UmmahWorks</p><h2>Everything has its own page</h2>
+    <div class="card-grid">
+      <article class="card"><h3>Jobs</h3><p>Prayer-friendly approved jobs.</p><div class="actions"><a class="btn btn-gold btn-small" href="#/jobs">Open Jobs page</a></div></article>
+      <article class="card"><h3>Companies</h3><p>Approved Muslim companies and sponsors.</p><div class="actions"><a class="btn btn-gold btn-small" href="#/companies">Open Companies page</a></div></article>
+      <article class="card"><h3>Directory</h3><p>Masjids, madrasahs, schools, shops, and services.</p><div class="actions"><a class="btn btn-gold btn-small" href="#/directory">Open Directory page</a></div></article>
+      <article class="card"><h3>Events &amp; Courses</h3><p>Learn, meet, and grow with the Ummah.</p><div class="actions"><a class="btn btn-gold btn-small" href="#/events">Open Events page</a></div></article>
+      <article class="card"><h3>Products &amp; Deals</h3><p>Real offers from Al-Islam MD.</p><div class="actions"><a class="btn btn-gold btn-small" href="#/products">Open Products page</a></div></article>
+      <article class="card"><h3>Post a Job</h3><p>Submit a job or business listing for review.</p><div class="actions"><a class="btn btn-gold btn-small" href="#/post-job">Open Post a Job page</a></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="section page" data-page="jobs" id="jobs" hidden>
   <div class="wrap">
     <div class="section-head">
       <div><p class="eyebrow dark">Jobs board</p><h2>Prayer-friendly jobs</h2></div>
@@ -118,25 +135,28 @@
   </div>
 </section>
 
-<section class="section alt" id="companies">
+<section class="section alt page" data-page="companies" id="companies" hidden>
   <div class="wrap">
     <p class="eyebrow dark">Companies</p><h2>Muslim companies and sponsors</h2>
     <p class="section-copy">Approved company listings only. New business listings are reviewed by Al-Islam MD before they appear here.</p>
+    <button class="btn btn-gold edit-listing-btn" type="button" data-edit-alislam hidden>Edit Al-Islam MD listing</button>
     <div id="companyList" class="card-grid"></div>
     <p id="noCompanies" class="empty" hidden>No approved companies yet. Add your company for review below.</p>
   </div>
 </section>
 
-<section class="section" id="deals">
+<section class="section page" data-page="products" id="deals" hidden>
   <div class="wrap">
     <p class="eyebrow dark">Products &amp; deals</p><h2>Real offers from Al-Islam MD</h2>
+    <button class="btn btn-gold edit-listing-btn" type="button" data-edit-alislam hidden>Edit Al-Islam MD listing</button>
     <div id="dealList" class="deal-grid"></div>
   </div>
 </section>
 
-<section class="section alt" id="directory">
+<section class="section alt page" data-page="directory" id="directory" hidden>
   <div class="wrap">
     <p class="eyebrow dark">Business directory</p><h2>Find masjids, schools, shops, and services</h2>
+    <button class="btn btn-gold edit-listing-btn" type="button" data-edit-alislam hidden>Edit Al-Islam MD listing</button>
     <form class="filters compact" aria-label="Directory filters">
       <div><label for="dirSearch">Search directory</label><input id="dirSearch" type="search" placeholder="Name, city, service"></div>
       <div><label for="dirCategory">Category</label>
@@ -147,7 +167,7 @@
   </div>
 </section>
 
-<section class="section" id="events">
+<section class="section page" data-page="events" id="events" hidden>
   <div class="wrap">
     <p class="eyebrow dark">Events &amp; courses</p><h2>Learn, meet, and grow</h2>
     <div id="eventList" class="card-grid"></div>
@@ -155,7 +175,7 @@
   </div>
 </section>
 
-<section class="section" id="post-job">
+<section class="section page" data-page="post-job" id="post-job" hidden>
   <div class="wrap">
     <p class="eyebrow dark">For employers and community</p><h2>Submit for review</h2>
     <p class="section-copy">Sign in first, then submit. Business listings are reviewed before going public, so nothing appears publicly until an Al-Islam MD employee or admin approves it.</p>
@@ -224,10 +244,11 @@
   </div>
 </section>
 
-<section class="section alt" id="review" hidden>
+<section class="section alt page" data-page="review" id="review" hidden>
   <div class="wrap">
     <p class="eyebrow dark">Employee / Admin only</p><h2>Review queue</h2>
     <p class="section-copy">Approve or reject pending business listings, jobs, companies, directory listings, and events. Approved listings become public; rejected listings stay hidden. Accounts do not need approval.</p>
+    <p class="empty" id="reviewGuard" hidden>Employee sign in is required. Only approved Al-Islam MD employees and admins can open the review queue.</p>
     <button class="btn btn-emerald" id="refreshReview" type="button">Refresh queue</button>
     <p class="form-msg" id="reviewMsg" aria-live="polite"></p>
     <div id="reviewList" class="review-list"></div>
@@ -235,7 +256,7 @@
   </div>
 </section>
 
-<section class="section" id="alerts">
+<section class="section page" data-page="home" id="alerts">
   <div class="wrap two-col">
     <div>
       <p class="eyebrow dark">Job alerts</p><h2>Never miss a prayer-friendly job</h2>
@@ -259,11 +280,11 @@
   </div>
 </section>
 
-<section class="cta-band">
+<section class="cta-band page" data-page="home">
   <div class="wrap">
     <h2>Hiring for the Ummah?</h2>
     <p>Post a prayer-friendly job for review and reach Muslim talent who care about faith and work.</p>
-    <a class="btn btn-gold" href="#post-job">Post a job free</a>
+    <a class="btn btn-gold" href="#/post-job">Post a job free</a>
   </div>
 </section>
 </main>
@@ -275,7 +296,7 @@
       <p>Jobs, businesses, and barakah for the Ummah.</p>
     </div>
     <nav aria-label="Footer">
-      <a href="#jobs">Jobs</a><a href="#companies">Companies</a><a href="#directory">Directory</a><a href="#post-job">Post a Job</a>
+      <a href="#/home">Home</a><a href="#/jobs">Jobs</a><a href="#/companies">Companies</a><a href="#/directory">Directory</a><a href="#/events">Events &amp; Courses</a><a href="#/products">Products &amp; Deals</a><a href="#/post-job">Post a Job</a>
     </nav>
     <div>
       <p>Made by <a href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Al-Islam MD</a></p>
@@ -288,6 +309,30 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button class="modal-close" id="modalClose" aria-label="Close job details">×</button>
     <div id="modalBody"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="editListingModal" hidden>
+  <div class="modal edit-modal" role="dialog" aria-modal="true" aria-labelledby="editListingTitle">
+    <button class="modal-close" id="editListingClose" aria-label="Close edit Al-Islam MD listing">×</button>
+    <h3 id="editListingTitle">Edit Al-Islam MD listing</h3>
+    <p class="section-copy">Admin only. Changes go public immediately after saving.</p>
+    <form id="editListingForm" class="panel-form" style="box-shadow:none">
+      <label>Company name <input name="name" required></label>
+      <label>Tagline / category <input name="category" required></label>
+      <label>Location <input name="location"></label>
+      <label>Website <input name="website" type="url" required></label>
+      <label>Contact email <input name="contactEmail" type="email"></label>
+      <label>About / description <textarea name="about" rows="5" required></textarea></label>
+      <label>Benefits chips (comma separated) <input name="benefits" placeholder="Jumu'ah time, Prayer breaks, Eid off, Halal workplace"></label>
+      <label>Directory description <textarea name="directoryDescription" rows="3"></textarea></label>
+      <label>Directory link <input name="directoryLink" type="url"></label>
+      <h4>Offers / products</h4>
+      <div id="offerEditor"></div>
+      <button class="btn btn-emerald" type="button" id="addOfferBtn">Add offer</button>
+      <button class="btn btn-gold" type="submit">Save Al-Islam MD listing</button>
+      <p class="form-msg" id="editListingMsg" aria-live="polite"></p>
+    </form>
   </div>
 </div>
 
@@ -337,6 +382,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=2026.12.11.3"></script>
+<script type="module" src="app.js?v=2026.12.11.4"></script>
 </body>
 </html>

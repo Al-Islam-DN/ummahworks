@@ -77,3 +77,25 @@ Security is enforced in `firestore.rules`: accounts are created regular + `appro
 - Al-Islam MD: https://al-islam-md.netlify.app
 - Al-Islam MD main site: https://business-1-phi.vercel.app
 - Al-Quran Al Ghani (free): https://al-quran-al-ghani.vercel.app
+
+## Separate pages (v4)
+
+Top navigation is always visible, like a business website. Each option is its own linkable page (hash route, back/forward works):
+
+- `#/home` — hero, featured Al-Islam MD, page previews, job alerts, FAQ
+- `#/jobs` — prayer-friendly jobs board
+- `#/companies` — approved companies
+- `#/directory` — business directory
+- `#/events` — events & courses
+- `#/products` — Products & Deals (Al-Islam MD offers)
+- `#/post-job` — submit job/company/directory/event for review
+- `#/review` — Review Queue (approved employees/admins only)
+
+## Editable Al-Islam MD listing (v4)
+
+- When Dawud is signed in as **admin**, an **“Edit Al-Islam MD listing”** button appears on Home (featured card), Companies, Directory, and Products & Deals pages.
+- Editable: company name, tagline/category, location, website, contact email, about, benefits chips, directory description/link, and the full offers list (title, price, description, link; add/remove offers).
+- Data model: one Firestore document **`siteListings/al-islam-md`** with fields `name, category, location, website, contactEmail, about, benefits[], directoryDescription, directoryLink, offers[{title,price,description,link}], status: "approved", ownerUid, updatedBy, updatedAt`.
+- Public site loads `siteListings/al-islam-md` when present and approved; otherwise it falls back to the built-in real Al-Islam MD defaults, so the site never breaks if the document is missing/offline.
+- Admin edits go public immediately. Regular users and employees cannot edit the Al-Islam MD listing; employees only review other business listings.
+- **Rules change to publish:** replace Firestore rules with the updated `firestore.rules` in this folder. It adds `siteListings` (public read approved only, admin-only write of `al-islam-md`) and allows admin create/update of `companies/al-islam-md` and `directory/al-islam-md` as approved. Accounts stay instant; other business listings stay pending until staff approval.

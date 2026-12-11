@@ -4,6 +4,8 @@ rules_version = '2';
 // Accounts are instant: regular sign-in and Google sign-in need no
 // approval. Business listings (jobs, companies, directory, events) are
 // reviewed by approved Al-Islam MD employees/admins before going public.
+// Al-Islam MD's own listing (siteListings/al-islam-md) is admin-editable
+// and goes public immediately when the admin saves it.
 // Public sees APPROVED business listings only.
 // First admin: create an account, then in Firebase Console > Firestore
 // set users/{uid}.role = "admin" and users/{uid}.status = "approved".
@@ -105,6 +107,9 @@ service cloud.firestore {
     // ---------- Companies ----------
     match /companies/{companyId} {
       allow get, list: if canReadListing(resource.data);
+      // Admin may create/update the official Al-Islam MD company listing.
+      allow create, update: if isAdmin() && companyId == 'al-islam-md'
+        && request.resource.data.status == 'approved';
       allow create: if pendingSubmission(request.resource.data)
         && request.resource.data.keys().hasOnly([
           'name', 'category', 'location', 'website', 'about', 'benefits',
@@ -117,6 +122,9 @@ service cloud.firestore {
     // ---------- Directory ----------
     match /directory/{listingId} {
       allow get, list: if canReadListing(resource.data);
+      // Admin may create/update the official Al-Islam MD directory listing.
+      allow create, update: if isAdmin() && listingId == 'al-islam-md'
+        && request.resource.data.status == 'approved';
       allow create: if pendingSubmission(request.resource.data)
         && request.resource.data.keys().hasOnly([
           'name', 'category', 'location', 'link', 'description',
@@ -136,6 +144,25 @@ service cloud.firestore {
         ]);
       allow update: if isStaff();
       allow delete: if isStaff() || (signedIn() && resource.data.ownerUid == uid());
+    }
+
+    // ---------- Official site listings (Al-Islam MD) ----------
+    // Single editable document: siteListings/al-islam-md holds the
+    // Al-Islam MD company + directory + offers shown across the site.
+    // Public reads it only when approved; only admin writes it, and
+    // admin edits go public immediately. Employees cannot edit it.
+    match /siteListings/{listingId} {
+      allow get: if resource.data.status == 'approved' || isAdmin();
+      allow list: if isAdmin();
+      allow create, update: if isAdmin()
+        && listingId == 'al-islam-md'
+        && request.resource.data.status == 'approved'
+        && request.resource.data.keys().hasOnly([
+          'name', 'category', 'location', 'website', 'contactEmail', 'about',
+          'benefits', 'directoryDescription', 'directoryLink', 'offers',
+          'status', 'ownerUid', 'updatedBy', 'createdAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin();
     }
 
     // ---------- Applications ----------

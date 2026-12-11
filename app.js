@@ -1,4 +1,4 @@
-import { FIREBASE_CONFIG, isFirebaseConfigured } from "./firebase-config.js?v=2026.12.11.3";
+import { FIREBASE_CONFIG, isFirebaseConfigured } from "./firebase-config.js?v=2026.12.11.4";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -12,7 +12,7 @@ const BENEFITS = ["Jumu'ah time", "Prayer breaks", "Eid off", "Halal workplace"]
 const FIREBASE_VERSION = "10.14.1";
 const configured = isFirebaseConfigured(FIREBASE_CONFIG);
 
-const offers = [
+const defaultOffers = [
   ["Professional Business Website (Subdomain)", "$100", "Fast setup corporate or business website on a subdomain."],
   ["Professional Business Website (Real Domain)", "$125", "Full custom domain business website."],
   ["Developing Webskill Course", "$50", "Al-Islam D Webskill Academy digital development training."],
@@ -25,16 +25,28 @@ const offers = [
   ["Website Update & Upgrade", "$25–$100+", "Feature additions, redesigns, and content updates depending on scope."]
 ];
 
+const defaultListing = {
+  id: "al-islam-md", real: true, status: "approved", name: "Al-Islam MD",
+  category: "Web Development", location: "Remote / New York",
+  website: "https://al-islam-md.netlify.app", contactEmail: "al-islam-md@agentmail.to",
+  about: "Muslim-led web development company led by Dawud Ehtasham, Owner & Lead Developer. Builders of Al-Quran Al Ghani, Hifz portals, madrasah and school websites, business websites, and Google Play apps.",
+  benefits: BENEFITS,
+  directoryDescription: "Websites and portals for masjids, madrasahs, schools, nonprofits, and Muslim businesses.",
+  directoryLink: "https://al-islam-md.netlify.app",
+  offers: defaultOffers.map(([title, price, description]) => ({ title, price, description, link: "https://al-islam-md.netlify.app" }))
+};
+let alIslamListing = structuredClone(defaultListing);
+
 // Real, approved Al-Islam MD entries. Everything else must come from
 // Firestore with status "approved" after employee/admin review.
-const realCompanies = [{
+const realCompaniesBase = [{
   id: "al-islam-md", real: true, status: "approved", name: "Al-Islam MD",
   category: "Web Development", location: "Remote / New York",
   website: "https://al-islam-md.netlify.app",
   about: "Muslim-led web development company led by Dawud Ehtasham, Owner & Lead Developer. Builders of Al-Quran Al Ghani, Hifz portals, madrasah and school websites, business websites, and Google Play apps.",
   benefits: BENEFITS
 }];
-const realDirectory = [
+const realDirectoryBase = [
   { id: "al-islam-md", real: true, status: "approved", name: "Al-Islam MD", category: "Web Development", location: "Remote / New York", description: "Websites and portals for masjids, madrasahs, schools, nonprofits, and Muslim businesses.", link: "https://al-islam-md.netlify.app" },
   { id: "al-quran-al-ghani", real: true, status: "approved", name: "Al-Quran Al Ghani", category: "Quran Website", location: "Online", description: "Free Quran website with recitation, Hifz tools, exact 15-line pages, and a Muslim AI popup.", link: "https://al-quran-al-ghani.vercel.app" }
 ];
@@ -46,6 +58,11 @@ const realEvents = [{
   link: "https://al-islam-md.netlify.app"
 }];
 
+const realCompanies = () => [{ ...alIslamListing, about: alIslamListing.about }];
+const realDirectory = () => [
+  { id: "al-islam-md", real: true, status: "approved", name: alIslamListing.name, category: alIslamListing.category, location: alIslamListing.location, description: alIslamListing.directoryDescription || alIslamListing.about, link: alIslamListing.directoryLink || alIslamListing.website },
+  realDirectoryBase[1]
+];
 let fb = null;              // Firebase modules + app/auth/db once loaded
 let currentUser = null;     // Firebase Auth user
 let profile = null;         // users/{uid} document
@@ -57,6 +74,8 @@ let mySubmissions = [];
 let saved = new Set(store.get("uw_saved", []));
 
 const isStaff = () => Boolean(profile && ["employee", "admin"].includes(profile.role) && profile.status === "approved");
+const isAdmin = () => Boolean(profile && profile.role === "admin" && profile.status === "approved");
+function renderEditButtons() { $$("[data-edit-alislam]").forEach(b => { b.hidden = !isAdmin(); }); }
 const chips = arr => `<div class="chips">${(arr || []).map(b => `<span class="chip">${esc(b)}</span>`).join("")}</div>`;
 const badge = item => item.status === "pending" ? `<span class="badge pending">Pending review</span>`
   : item.status === "rejected" ? `<span class="badge rejected">Rejected</span>`
@@ -83,9 +102,10 @@ function requireSignedIn(msgEl) {
 /* ---------------- Rendering ---------------- */
 function updateStats() {
   $("#statJobs").textContent = approvedJobs.length;
-  $("#statCompanies").textContent = realCompanies.length + approvedCompanies.length;
-  $("#statDirectory").textContent = realDirectory.length + approvedDirectory.length;
+  $("#statCompanies").textContent = realCompanies().length + approvedCompanies.length;
+  $("#statDirectory").textContent = realDirectory().length + approvedDirectory.length;
   $("#savedCount").textContent = saved.size;
+  renderEditButtons();
 }
 
 function renderJobs() {
@@ -165,7 +185,7 @@ function openJob(id) {
 function closeModal() { $("#jobModal").hidden = true; }
 
 function renderCompanies() {
-  const list = [...realCompanies, ...approvedCompanies];
+  const list = [ ...realCompanies(), ...approvedCompanies.filter(c => c.id !== 'al-islam-md')];
   $("#noCompanies").hidden = list.length > 0;
   $("#companyList").innerHTML = list.map(c => `
     <article class="card">
@@ -183,15 +203,24 @@ function renderCompanies() {
 }
 
 function renderDeals() {
-  $("#dealList").innerHTML = offers.map(([t, p, d]) => `
-    <article class="card"><span class="badge real">Al-Islam MD</span><h3>${esc(t)}</h3><p class="price">${esc(p)}</p><p>${esc(d)}</p>
-    <div class="actions"><a class="btn btn-emerald btn-small" href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Order / learn more</a></div></article>`).join("");
+  const list = (alIslamListing.offers && alIslamListing.offers.length) ? alIslamListing.offers : defaultListing.offers;
+  $("#dealList").innerHTML = list.map(o => `
+    <article class="card"><span class="badge real">Al-Islam MD</span><h3>${esc(o.title)}</h3><p class="price">${esc(o.price)}</p><p>${esc(o.description)}</p>
+    <div class="actions"><a class="btn btn-emerald btn-small" href="${esc(o.link || alIslamListing.website)}" target="_blank" rel="noopener">Order / learn more</a></div></article>`).join("");
+  renderEditButtons();
 }
+function renderFeatured() {
+  $("#featuredName").textContent = alIslamListing.name || "Al-Islam MD";
+  $("#featuredAbout").textContent = alIslamListing.about || defaultListing.about;
+  const w = $("#featuredWebsite"); w.href = alIslamListing.website || defaultListing.website;
+  renderEditButtons();
+}
+function renderListing() { renderFeatured(); renderCompanies(); renderDirectory(); renderDeals(); }
 
 function renderDirectory() {
   const q = $("#dirSearch").value.trim().toLowerCase();
   const cat = $("#dirCategory").value;
-  const list = [...realDirectory, ...approvedDirectory].filter(d => {
+  const list = [ ...realDirectory(), ...approvedDirectory.filter(d => d.id !== 'al-islam-md')].filter(d => {
     const hay = `${d.name} ${d.category} ${d.location} ${d.description}`.toLowerCase();
     return (!q || hay.includes(q)) && (!cat || d.category === cat);
   });
@@ -226,7 +255,9 @@ function renderAccount() {
   $("#signInBtn").hidden = Boolean(currentUser);
   $("#signOutBtn").hidden = !currentUser;
   $("#reviewNav").hidden = !isStaff();
-  $("#review").hidden = !isStaff();
+  $("#reviewGuard").hidden = isStaff();
+  $("#refreshReview").hidden = !isStaff();
+  renderEditButtons();
   if (!currentUser) { banner.hidden = true; banner.textContent = ""; return; }
   const label = !profile ? "Account loading…"
     : profile.role === "admin" && profile.status === "approved" ? "Admin"
@@ -236,7 +267,7 @@ function renderAccount() {
   banner.innerHTML = `<strong>Assalamu alaikum${profile?.name ? ", " + esc(profile.name) : ""}.</strong>
     Account status: <span class="badge approved">${esc(label)}</span>
     Business listings you submit are reviewed before going public.
-    ${isStaff() ? `<a href="#review">Open review queue</a>` : ""}`;
+    ${isStaff() ? `<a href="#/review">Open review queue</a>` : ""}`;
 }
 
 /* ---------------- Firebase ---------------- */
@@ -287,7 +318,7 @@ async function initFirebase() {
       mySubmissions = [];
       saved = new Set(store.get("uw_saved", []));
     }
-    renderAccount(); renderJobs(); renderMySubmissions();
+    renderAccount(); renderJobs(); renderMySubmissions(); renderListing();
   });
 }
 
@@ -334,10 +365,14 @@ async function loadPublicData() {
     [approvedJobs, approvedCompanies, approvedDirectory, approvedEvents] = await Promise.all([
       queryApproved("jobs"), queryApproved("companies"), queryApproved("directory"), queryApproved("events")
     ]);
+    const listingSnap = await fb.fs.getDoc(fb.fs.doc(fb.db, "siteListings", "al-islam-md"));
+    if (listingSnap.exists() && listingSnap.data().status === "approved") {
+      alIslamListing = { ...structuredClone(defaultListing), ...listingSnap.data(), id: "al-islam-md", real: true };
+    }
   } catch (err) {
     console.warn("UmmahWorks public data load failed", err);
   }
-  renderJobs(); renderCompanies(); renderDirectory(); renderEvents();
+  renderJobs(); renderListing(); renderEvents();
 }
 
 async function loadMySubmissions() {
@@ -383,7 +418,7 @@ async function finishSignIn(mode) {
   }
   renderAccount();
   closeAuth();
-  if (isStaff()) { await loadReviewQueue(); document.getElementById("review").scrollIntoView({ behavior: "smooth" }); }
+  if (isStaff()) { await loadReviewQueue(); location.hash = "#/review"; }
 }
 
 async function emailSignIn(form, mode) {
@@ -475,6 +510,64 @@ async function reviewItem(collectionName, id, decision) {
   } catch (err) { msg.textContent = friendlyError(err); }
 }
 
+
+/* ---------------- Edit Al-Islam MD listing (admin only) ---------------- */
+function offerRow(o = {}) {
+  return `<div class="offer-row">
+    <label>Offer title <input name="offerTitle" value="${esc(o.title || "")}" required></label>
+    <label>Price <input name="offerPrice" value="${esc(o.price || "")}" required></label>
+    <label>Description <input name="offerDescription" value="${esc(o.description || "")}"></label>
+    <label>Link <input name="offerLink" type="url" value="${esc(o.link || "")}" placeholder="https://…"></label>
+    <button class="btn btn-emerald btn-small" type="button" data-remove-offer>Remove</button>
+  </div>`;
+}
+function openEditListing() {
+  if (!isAdmin()) { openAuth("employee"); setAuthMessage("Only the Al-Islam MD admin can edit this listing. Employee sign in as admin."); return; }
+  const f = $("#editListingForm");
+  const setVal = (name, value) => { f.querySelector(`[name="${name}"]`).value = value || ""; };
+  setVal("name", alIslamListing.name);
+  setVal("category", alIslamListing.category);
+  setVal("location", alIslamListing.location);
+  setVal("website", alIslamListing.website);
+  setVal("contactEmail", alIslamListing.contactEmail);
+  setVal("about", alIslamListing.about);
+  setVal("benefits", (alIslamListing.benefits || []).join(", "));
+  setVal("directoryDescription", alIslamListing.directoryDescription);
+  setVal("directoryLink", alIslamListing.directoryLink);
+  $("#offerEditor").innerHTML = (alIslamListing.offers || []).map(offerRow).join("");
+  $("#editListingMsg").textContent = "";
+  $("#editListingModal").hidden = false;
+  f.querySelector('[name="name"]').focus();
+}
+function closeEditListing() { $("#editListingModal").hidden = true; }
+async function saveEditListing(form) {
+  const msg = $("#editListingMsg");
+  if (!isAdmin()) { msg.textContent = "Admin only. Sign in as the Al-Islam MD admin to edit this listing."; return; }
+  const fd = new FormData(form);
+  const titles = fd.getAll("offerTitle"), prices = fd.getAll("offerPrice"),
+        descs = fd.getAll("offerDescription"), links = fd.getAll("offerLink");
+  const offers = titles.map((title, i) => ({
+    title: String(title).trim(), price: String(prices[i] || "").trim(),
+    description: String(descs[i] || "").trim(), link: String(links[i] || "").trim()
+  })).filter(o => o.title && o.price);
+  const data = {
+    name: fd.get("name"), category: fd.get("category"), location: fd.get("location"),
+    website: fd.get("website"), contactEmail: fd.get("contactEmail"), about: fd.get("about"),
+    benefits: String(fd.get("benefits") || "").split(",").map(x => x.trim()).filter(Boolean).slice(0, 8),
+    directoryDescription: fd.get("directoryDescription"), directoryLink: fd.get("directoryLink"),
+    offers, status: "approved", ownerUid: currentUser.uid,
+    updatedBy: currentUser.uid, updatedAt: fb.fs.serverTimestamp()
+  };
+  msg.textContent = "Saving…";
+  try {
+    await fb.fs.setDoc(fb.fs.doc(fb.db, "siteListings", "al-islam-md"), data, { merge: true });
+    alIslamListing = { ...alIslamListing, ...data, id: "al-islam-md", real: true };
+    renderListing();
+    msg.textContent = "Saved. Your Al-Islam MD listing is updated publicly.";
+    setTimeout(closeEditListing, 900);
+  } catch (err) { msg.textContent = friendlyError(err); }
+}
+
 /* ---------------- Submissions ---------------- */
 async function submitPending(collectionName, data, msgEl, successText) {
   if (!requireSignedIn(msgEl)) return false;
@@ -507,6 +600,36 @@ async function toggleSaved(id) {
   }
 }
 
+
+/* ---------------- Separate pages (hash routes) ---------------- */
+const ROUTES = {
+  "home": "Home", "jobs": "Jobs", "companies": "Companies", "directory": "Directory",
+  "events": "Events & Courses", "products": "Products & Deals", "post-job": "Post a Job", "review": "Review Queue"
+};
+function currentRoute() {
+  const h = location.hash.replace(/^#\/?/, "").split("?")[0];
+  if (!h || h === "top" || h === "main") return "home";
+  const legacy = { deals: "products" };
+  return ROUTES[h] ? h : (legacy[h] || "home");
+}
+function showPage() {
+  const route = currentRoute();
+  $$("[data-page]").forEach(sec => { sec.hidden = sec.dataset.page !== route; });
+  $$("[data-route-link]").forEach(a => {
+    const active = a.dataset.routeLink === route;
+    a.classList.toggle("active", active);
+    if (active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  });
+  document.title = route === "home"
+    ? "UmmahWorks — Jobs, businesses, and barakah for the Ummah"
+    : `${ROUTES[route]} · UmmahWorks`;
+  $("#mainNav").classList.remove("open");
+  $("#navToggle").setAttribute("aria-expanded", "false");
+  window.scrollTo({ top: 0 });
+  if (route === "review" && isStaff()) loadReviewQueue();
+}
+window.addEventListener("hashchange", showPage);
+
 /* ---------------- Events ---------------- */
 $("#navToggle").addEventListener("click", () => {
   const nav = $("#mainNav"); const open = nav.classList.toggle("open");
@@ -533,7 +656,7 @@ $("#heroSearch").addEventListener("submit", e => {
   e.preventDefault();
   $("#filterKeyword").value = $("#heroKeyword").value.trim() || $("#heroLocation").value.trim();
   renderJobs();
-  document.getElementById("jobs").scrollIntoView({ behavior: "smooth" });
+  location.hash = "#/jobs";
 });
 ["filterKeyword", "filterCategory", "filterType", "filterSort", "savedOnly"].forEach(id => {
   $("#" + id).addEventListener("input", renderJobs);
@@ -554,7 +677,7 @@ $("#jobList").addEventListener("click", e => {
 });
 $("#modalClose").addEventListener("click", closeModal);
 $("#jobModal").addEventListener("click", e => { if (e.target.id === "jobModal") closeModal(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeAuth(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeAuth(); closeEditListing(); } });
 
 ["dirSearch", "dirCategory"].forEach(id => {
   $("#" + id).addEventListener("input", renderDirectory);
@@ -620,9 +743,19 @@ $("#reviewList").addEventListener("click", e => {
   if (btn) reviewItem(btn.dataset.collection, btn.dataset.id, btn.dataset.review);
 });
 
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-edit-alislam]")) openEditListing();
+  const rm = e.target.closest("[data-remove-offer]");
+  if (rm) rm.closest(".offer-row")?.remove();
+});
+$("#editListingClose").addEventListener("click", closeEditListing);
+$("#editListingModal").addEventListener("click", e => { if (e.target.id === "editListingModal") closeEditListing(); });
+$("#addOfferBtn").addEventListener("click", () => { $("#offerEditor").insertAdjacentHTML("beforeend", offerRow()); });
+$("#editListingForm").addEventListener("submit", e => { e.preventDefault(); saveEditListing(e.target); });
+
 /* ---------------- Init ---------------- */
-renderJobs(); renderCompanies(); renderDeals(); renderDirectory(); renderEvents();
-renderAccount(); updateStats();
+renderJobs(); renderListing(); renderEvents();
+renderAccount(); updateStats(); showPage();
 initFirebase().catch(err => {
   console.warn("UmmahWorks Firebase init failed", err);
   $("#setupBanner").hidden = false;
