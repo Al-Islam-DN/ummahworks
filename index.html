@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>UmmahWorks — Jobs, businesses, and barakah for the Ummah</title>
-<meta name="description" content="UmmahWorks by Al-Islam MD: prayer-friendly jobs, Muslim companies, a business directory, products and deals, events, and courses. Profiles are reviewed before they appear publicly.">
+<meta name="description" content="UmmahWorks by Al-Islam MD: prayer-friendly jobs, Muslim companies, a business directory, products and deals, events, and courses. Business listings are reviewed before they appear publicly.">
 <link rel="canonical" href="https://al-islam-dn.github.io/ummahworks/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="UmmahWorks">
@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="UmmahWorks — Jobs, businesses, and barakah for the Ummah">
 <meta name="twitter:description" content="Prayer-friendly jobs, Muslim companies, a business directory, events, and courses. By Al-Islam MD.">
-<link rel="stylesheet" href="styles.css?v=2026.12.11.2">
+<link rel="stylesheet" href="styles.css?v=2026.12.11.3">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23052e22'/%3E%3Cpath d='M18 14v20a14 14 0 0 0 28 0V14h-8v20a6 6 0 0 1-12 0V14z' fill='%23d4af37'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -50,7 +50,7 @@
     <div>
       <p class="eyebrow">By Al-Islam MD · Muslim Developers</p>
       <h1>Jobs, businesses, and barakah for the Ummah.</h1>
-      <p class="hero-copy">Find prayer-friendly work, discover Muslim companies, list your masjid, madrasah, school, shop, or service — all in one place. Every profile and listing is reviewed before it appears publicly.</p>
+      <p class="hero-copy">Find prayer-friendly work, discover Muslim companies, list your masjid, madrasah, school, shop, or service — all in one place. Accounts are instant. Business listings are reviewed before they go public.</p>
       <form class="hero-search" id="heroSearch" role="search">
         <div>
           <label for="heroKeyword">Keyword</label>
@@ -121,7 +121,7 @@
 <section class="section alt" id="companies">
   <div class="wrap">
     <p class="eyebrow dark">Companies</p><h2>Muslim companies and sponsors</h2>
-    <p class="section-copy">Approved company profiles only. New companies are reviewed by Al-Islam MD before they appear here.</p>
+    <p class="section-copy">Approved company listings only. New business listings are reviewed by Al-Islam MD before they appear here.</p>
     <div id="companyList" class="card-grid"></div>
     <p id="noCompanies" class="empty" hidden>No approved companies yet. Add your company for review below.</p>
   </div>
@@ -158,7 +158,7 @@
 <section class="section" id="post-job">
   <div class="wrap">
     <p class="eyebrow dark">For employers and community</p><h2>Submit for review</h2>
-    <p class="section-copy">Sign in first, then submit. Nothing appears publicly until an Al-Islam MD employee or admin reviews and approves it.</p>
+    <p class="section-copy">Sign in first, then submit. Business listings are reviewed before going public, so nothing appears publicly until an Al-Islam MD employee or admin approves it.</p>
     <div class="two-col">
       <form id="postJobForm" class="panel-form">
         <h3>Post a job</h3>
@@ -227,7 +227,7 @@
 <section class="section alt" id="review" hidden>
   <div class="wrap">
     <p class="eyebrow dark">Employee / Admin only</p><h2>Review queue</h2>
-    <p class="section-copy">Approve or reject pending profiles and listings. Approved items become public; rejected items stay hidden.</p>
+    <p class="section-copy">Approve or reject pending business listings, jobs, companies, directory listings, and events. Approved listings become public; rejected listings stay hidden. Accounts do not need approval.</p>
     <button class="btn btn-emerald" id="refreshReview" type="button">Refresh queue</button>
     <p class="form-msg" id="reviewMsg" aria-live="polite"></p>
     <div id="reviewList" class="review-list"></div>
@@ -251,9 +251,9 @@
       <p class="eyebrow dark">FAQ</p><h2>Questions</h2>
       <details><summary>Is UmmahWorks free?</summary><p>Yes. Browsing approved jobs and saving jobs are free.</p></details>
       <details><summary>What does prayer-friendly mean?</summary><p>Employers can tag Jumu'ah time, prayer breaks, Eid off, and halal workplace so job seekers can filter for what matters.</p></details>
-      <details><summary>Why is my profile or listing not public yet?</summary><p>Profiles and listings are reviewed before they appear publicly. After you submit, an Al-Islam MD employee or admin approves or rejects it.</p></details>
+      <details><summary>Why is my business listing not public yet?</summary><p>Business listings are reviewed before going public. After you submit a job, company, directory listing, or event, an Al-Islam MD employee or admin approves or rejects it. Your account itself needs no approval.</p></details>
       <details><summary>Who can use Employee sign in?</summary><p>Only approved Al-Islam MD employees and admins. Regular users should use Regular sign in.</p></details>
-      <details><summary>How do I list my business?</summary><p>Create an account, sign in, and submit your company or directory listing for review.</p></details>
+      <details><summary>How do I list my business?</summary><p>Create a free account (no approval needed), sign in, and submit your company or directory listing for review.</p></details>
       <details><summary>Who built UmmahWorks?</summary><p>Al-Islam MD, Muslim Developers — builders of Al-Quran Al Ghani and websites for the Ummah.</p></details>
     </div>
   </div>
@@ -295,7 +295,7 @@
   <div class="modal auth-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <button class="modal-close" id="authClose" aria-label="Close sign in">×</button>
     <h3 id="authTitle">Sign in to UmmahWorks</h3>
-    <p class="section-copy">Regular accounts are reviewed before profiles become public. Employee access is approved by Al-Islam MD admin only.</p>
+    <p class="section-copy">Accounts are instant, with no approval needed. Business listings are reviewed before going public. Employee access is approved by Al-Islam MD admin only.</p>
     <div class="auth-tabs" role="tablist" aria-label="Sign in options">
       <button type="button" role="tab" id="tab-regular" aria-selected="true" aria-controls="panel-regular" data-auth-tab="regular">Regular sign in</button>
       <button type="button" role="tab" id="tab-employee" aria-selected="false" aria-controls="panel-employee" data-auth-tab="employee">Employee sign in</button>
@@ -329,7 +329,7 @@
           <option>Student</option>
         </select>
       </label>
-      <p class="section-copy">Your profile starts as Pending review and is not public until approved.</p>
+      <p class="section-copy">Your account is ready right away. Business listings you submit are reviewed before going public.</p>
       <button class="btn btn-gold" type="submit">Create account</button>
       <button class="btn btn-emerald" type="button" data-google="create">Continue with Google</button>
     </form>
@@ -337,6 +337,6 @@
   </div>
 </div>
 
-<script type="module" src="app.js?v=2026.12.11.2"></script>
+<script type="module" src="app.js?v=2026.12.11.3"></script>
 </body>
 </html>

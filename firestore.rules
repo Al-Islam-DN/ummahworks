@@ -1,8 +1,10 @@
 rules_version = '2';
 
 // UmmahWorks Firestore security rules.
-// Public sees APPROVED listings only. Profiles and submissions are
+// Accounts are instant: regular sign-in and Google sign-in need no
+// approval. Business listings (jobs, companies, directory, events) are
 // reviewed by approved Al-Islam MD employees/admins before going public.
+// Public sees APPROVED business listings only.
 // First admin: create an account, then in Firebase Console > Firestore
 // set users/{uid}.role = "admin" and users/{uid}.status = "approved".
 
@@ -48,17 +50,18 @@ service cloud.firestore {
 
     // ---------- User profiles ----------
     match /users/{userId} {
-      // Own profile, or staff reviewing profiles. Profiles are never
-      // world-readable, so pending profiles stay private.
-      allow get: if signedIn() && (uid() == userId || isStaff());
-      allow list: if isStaff();
+      // Own account profile, or admin. Account profiles are private and
+      // are not public listings.
+      allow get: if signedIn() && (uid() == userId || isAdmin());
+      allow list: if isAdmin();
 
-      // New users can only create their own pending regular profile.
-      // Nobody can self-approve or make themselves employee/admin.
+      // New users create their own regular account, approved immediately.
+      // Account creation needs no review. Nobody can make themselves
+      // employee/admin.
       allow create: if signedIn()
         && uid() == userId
         && request.resource.data.role == 'regular'
-        && request.resource.data.status == 'pending_review'
+        && request.resource.data.status == 'approved'
         && request.resource.data.keys().hasOnly([
           'name', 'email', 'accountType', 'role', 'status',
           'savedJobIds', 'createdAt', 'updatedAt'
@@ -67,16 +70,20 @@ service cloud.firestore {
 
       // Owners may edit their own profile but never role/status.
       // Admins may change anything (including promoting employees).
-      // Employees may approve/reject regular profiles, but cannot
-      // change roles or touch staff accounts.
+      // Employees cannot change any user's role or status.
+      // Legacy migration: a regular account created under the old model
+      // with status pending_review may approve only itself, changing
+      // only status + updatedAt, role unchanged.
       allow update: if isAdmin()
         || (signedIn() && uid() == userId
             && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status']))
-        || (isStaff()
+        || (signedIn() && uid() == userId
             && resource.data.role == 'regular'
+            && resource.data.status == 'pending_review'
             && request.resource.data.role == 'regular'
+            && request.resource.data.status == 'approved'
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['status', 'reviewedBy', 'reviewedAt', 'updatedAt']));
+                 .hasOnly(['status', 'updatedAt']));
 
       allow delete: if isAdmin();
     }

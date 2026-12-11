@@ -1,4 +1,4 @@
-import { FIREBASE_CONFIG, isFirebaseConfigured } from "./firebase-config.js?v=2026.12.11.2";
+import { FIREBASE_CONFIG, isFirebaseConfigured } from "./firebase-config.js?v=2026.12.11.3";
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -75,7 +75,7 @@ function requireConfigured(msgEl) {
 function requireSignedIn(msgEl) {
   if (!requireConfigured(msgEl)) return false;
   if (currentUser) return true;
-  if (msgEl) msgEl.textContent = "Please sign in first. Submissions are reviewed before they appear publicly.";
+  if (msgEl) msgEl.textContent = "Please sign in first. Business listings are reviewed before going public.";
   openAuth("regular");
   return false;
 }
@@ -228,16 +228,14 @@ function renderAccount() {
   $("#reviewNav").hidden = !isStaff();
   $("#review").hidden = !isStaff();
   if (!currentUser) { banner.hidden = true; banner.textContent = ""; return; }
-  const label = !profile ? "Profile loading…"
+  const label = !profile ? "Account loading…"
     : profile.role === "admin" && profile.status === "approved" ? "Admin"
     : profile.role === "employee" && profile.status === "approved" ? "Employee"
-    : profile.status === "approved" ? "Approved"
-    : profile.status === "rejected" ? "Rejected"
-    : "Pending review";
+    : "Approved account";
   banner.hidden = false;
   banner.innerHTML = `<strong>Assalamu alaikum${profile?.name ? ", " + esc(profile.name) : ""}.</strong>
-    Account status: <span class="badge ${label === "Pending review" ? "pending" : label === "Rejected" ? "rejected" : "approved"}">${esc(label)}</span>
-    ${label === "Pending review" ? "Your profile is not public until an Al-Islam MD employee or admin approves it." : ""}
+    Account status: <span class="badge approved">${esc(label)}</span>
+    Business listings you submit are reviewed before going public.
     ${isStaff() ? `<a href="#review">Open review queue</a>` : ""}`;
 }
 
@@ -254,7 +252,7 @@ function friendlyError(err) {
     "auth/operation-not-allowed": "That sign-in method is not enabled yet in Firebase. Please tell Al-Islam MD admin.",
     "auth/popup-closed-by-user": "Google sign-in was closed before finishing.",
     "auth/unauthorized-domain": "This website domain is not authorized in Firebase yet. Admin: add al-islam-dn.github.io in Authentication settings.",
-    "permission-denied": "Permission denied. Your account may still be pending review, or Firestore rules need to be published.",
+    "permission-denied": "Permission denied. Firestore rules may need to be published, or this action needs employee/admin access.",
     "unavailable": "Firebase is temporarily unavailable. Please try again in a moment."
   };
   return map[code] || err?.message || "Something went wrong. Please try again.";
@@ -302,11 +300,23 @@ async function ensureProfile(user, extra = {}) {
       email: user.email || "",
       accountType: extra.accountType || "Job seeker",
       role: "regular",
-      status: "pending_review",
+      status: "approved",
       savedJobIds: [],
       createdAt: fb.fs.serverTimestamp(),
       updatedAt: fb.fs.serverTimestamp()
     });
+  } else if (snap.data().role === "regular" && snap.data().status === "pending_review") {
+    // Legacy migration: accounts created under the old model were marked
+    // pending_review. Accounts need no approval, so approve our own
+    // regular account. Rules allow only this narrow transition.
+    try {
+      await fb.fs.updateDoc(ref, {
+        status: "approved",
+        updatedAt: fb.fs.serverTimestamp()
+      });
+    } catch (err) {
+      console.warn("Legacy account approval migration will retry after rules publish", err);
+    }
   }
 }
 async function loadProfile(uid) {
@@ -407,7 +417,7 @@ async function createAccount(form) {
     await ensureProfile(cred.user, { name: fd.get("name"), accountType: fd.get("accountType") });
     await loadProfile(cred.user.uid);
     renderAccount();
-    setAuthMessage("Account created. Your profile is Pending review and is not public until approved.");
+    setAuthMessage("Account created. You can use UmmahWorks right away. Business listings you submit are reviewed before going public.");
     form.reset();
     setTimeout(closeAuth, 1400);
   } catch (err) { setAuthMessage(friendlyError(err)); }
@@ -419,7 +429,6 @@ async function loadReviewQueue() {
   const msg = $("#reviewMsg");
   msg.textContent = "Loading review queue…";
   const groups = [
-    ["users", "Profile", "pending_review"],
     ["jobs", "Job", "pending"],
     ["companies", "Company", "pending"],
     ["directory", "Directory listing", "pending"],
@@ -440,8 +449,8 @@ async function loadReviewQueue() {
     <article class="card review-card">
       <span class="badge pending">Pending review</span>
       <h3>${esc(item.title || item.name || item.email || item.id)}</h3>
-      <p class="meta">${esc(item.kind)}${item.email ? " · " + esc(item.email) : ""}${item.accountType ? " · " + esc(item.accountType) : ""}${item.company ? " · " + esc(item.company) : ""}${item.category ? " · " + esc(item.category) : ""}${item.location ? " · " + esc(item.location) : ""}</p>
-      <p>${esc(item.description || item.about || (item.collection === "users" ? "New UmmahWorks profile waiting for approval before it becomes public." : ""))}</p>
+      <p class="meta">${esc(item.kind)}${item.email ? " · " + esc(item.email) : ""}${item.company ? " · " + esc(item.company) : ""}${item.category ? " · " + esc(item.category) : ""}${item.location ? " · " + esc(item.location) : ""}</p>
+      <p>${esc(item.description || item.about || "")}</p>
       ${item.website || item.link ? `<p><a href="${esc(item.website || item.link)}" target="_blank" rel="noopener">${esc(item.website || item.link)}</a></p>` : ""}
       ${chips(item.benefits)}
       <div class="actions">
@@ -460,7 +469,7 @@ async function reviewItem(collectionName, id, decision) {
       reviewedAt: fb.fs.serverTimestamp(),
       updatedAt: fb.fs.serverTimestamp()
     });
-    msg.textContent = decision === "approved" ? "Approved. It is now public." : "Rejected. It stays hidden.";
+    msg.textContent = decision === "approved" ? "Approved. This business listing is now public." : "Rejected. This business listing stays hidden.";
     await loadReviewQueue();
     await loadPublicData();
   } catch (err) { msg.textContent = friendlyError(err); }

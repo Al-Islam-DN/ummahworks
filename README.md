@@ -4,7 +4,7 @@
 
 UmmahWorks is an original Muslim careers and business platform by **Al-Islam MD (Muslim Developers)**, with its own name, emerald-and-gold design, and copy. Live at **https://al-islam-dn.github.io/ummahworks/** (GitHub Pages, repo `Al-Islam-DN/ummahworks`).
 
-Real listings only. Every profile, job, company, directory listing, and event is **reviewed before it appears publicly**.
+Real listings only. Accounts are instant with no approval needed. **Business listings** — jobs, companies, directory listings, and events — are **reviewed before they go public**.
 
 ## Run locally
 
@@ -19,7 +19,7 @@ python3 -m http.server 8000
 ## What's inside
 
 - **Real accounts (Firebase Auth + Firestore)** — Regular sign in, Employee sign in, and Create account (Job seeker / Employer / Business / Student), email/password plus Google.
-- **Review before public** — new profiles start `pending_review`; jobs, companies, directory listings, and events start `pending`. Only `approved` items are shown publicly. Approved employees/admins get a Review Queue with Approve/Reject.
+- **Business listings reviewed before public** — account creation, regular sign-in, and Google sign-in need no approval; new accounts start `approved`. Jobs, companies, directory listings, and events start `pending`. Only `approved` business listings are shown publicly. Approved employees/admins get a Review Queue for pending business listings only.
 - **Employee sign in** — same Firebase login, but the account must have `role` employee/admin and `status` approved, otherwise it is signed back out with an explanation.
 - **Jobs board** — approved jobs only, prayer-friendly benefit filters (Jumu'ah time, Prayer breaks, Eid off, Halal workplace), search, sort, save jobs to your account, apply with profile name/email/message.
 - **Companies / Directory / Events** — approved entries only, plus the real Al-Islam MD company, Al-Islam MD + Al-Quran Al Ghani directory entries, and the real Developing Webskill Course ($50).
@@ -42,20 +42,20 @@ Until step 2 is done, the site stays browsable and sign-in shows an honest "Acco
 
 ## First admin (Dawud)
 
-1. Open UmmahWorks → Create account with your email.
+1. Open UmmahWorks → Create account with your email, or Continue with Google. Your account is approved immediately; no account review.
 2. Firebase Console → Firestore → `users` collection → open your document.
 3. Set **`role`** to `admin` and **`status`** to `approved`.
 4. Sign in with **Employee sign in**. The Review Queue appears in the nav.
 
 ## Employee approval flow
 
-1. Employee creates a regular account first.
-2. Admin approves their profile in the Review Queue, then in Firestore Console sets their `role` to `employee` (keep `status` = `approved`). Only admins can grant employee/admin roles; employees cannot promote anyone.
-3. Employee uses **Employee sign in** and can approve/reject pending profiles, jobs, companies, directory listings, and events.
+1. Employee creates a regular account first (instant, no approval needed) or signs in with Google.
+2. Admin in Firestore Console sets their `role` to `employee` (keep `status` = `approved`). Only admins can grant employee/admin roles; employees cannot promote anyone or change user role/status.
+3. Employee uses **Employee sign in** and can approve/reject pending business listings: jobs, companies, directory listings, and events. Accounts are never in the Review Queue.
 
 ## Data model
 
-- `users/{uid}` — name, email, accountType, role (`regular`/`employee`/`admin`), status (`pending_review`/`approved`/`rejected`), savedJobIds, createdAt, reviewedBy/At.
+- `users/{uid}` — name, email, accountType, role (`regular`/`employee`/`admin`), status (`approved`; legacy `pending_review` regular accounts auto-migrate to `approved` on sign-in), savedJobIds, createdAt.
 - `jobs/{id}` — title, company, location, category, type, salary, benefits[], description, ownerUid, status (`pending`/`approved`/`rejected`), createdAt, reviewedBy/At.
 - `companies/{id}` — name, category, location, website, about, benefits[], ownerUid, status, createdAt, reviewedBy/At.
 - `directory/{id}` — name, category, location, link, description, ownerUid, status, createdAt, reviewedBy/At.
@@ -63,13 +63,13 @@ Until step 2 is done, the site stays browsable and sign-in shows an honest "Acco
 - `applications/{id}` — jobId, jobTitle, applicantUid, name, email, message, status, createdAt.
 - `jobAlerts/{id}` — ownerUid, email, keywords, status, createdAt.
 
-Security is enforced in `firestore.rules`: public read for approved listings only; profiles are private to owner + staff; nobody can self-approve or self-promote; submissions are created pending only; only staff approve/reject.
+Security is enforced in `firestore.rules`: accounts are created regular + `approved` immediately; account profiles are private to owner + admin; nobody can self-promote to employee/admin; employees cannot change user role/status; business listing submissions are created `pending` only; public read is approved business listings only; only staff approve/reject business listings.
 
 ## Honest limits
 
 - Email sending (alerts, application notifications, approval notices) is not wired yet; alerts/applications are stored in Firestore.
 - No payments yet for featured jobs/sponsorships.
-- Al-Islam MD company/directory/course entries are built into the page as approved real entries; everything else must be submitted and approved in Firestore.
+- Al-Islam MD company/directory/course entries are built into the page as approved real entries; every other business listing must be submitted and approved in Firestore.
 
 ## Links
 
