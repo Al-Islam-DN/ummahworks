@@ -1,0 +1,167 @@
+rules_version = '2';
+
+// UmmahWorks Firestore security rules.
+// Public sees APPROVED listings only. Profiles and submissions are
+// reviewed by approved Al-Islam MD employees/admins before going public.
+// First admin: create an account, then in Firebase Console > Firestore
+// set users/{uid}.role = "admin" and users/{uid}.status = "approved".
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function uid() {
+      return request.auth.uid;
+    }
+    function myProfile() {
+      return get(/databases/$(database)/documents/users/$(uid())).data;
+    }
+    function isStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(uid()))
+        && myProfile().status == 'approved'
+        && myProfile().role in ['employee', 'admin'];
+    }
+    function isAdmin() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(uid()))
+        && myProfile().status == 'approved'
+        && myProfile().role == 'admin';
+    }
+    function validBenefits(data) {
+      return !('benefits' in data)
+        || (data.benefits is list && data.benefits.size() <= 4);
+    }
+    function pendingSubmission(data) {
+      return signedIn()
+        && data.ownerUid == uid()
+        && data.status == 'pending'
+        && validBenefits(data);
+    }
+    function canReadListing(data) {
+      return data.status == 'approved'
+        || isStaff()
+        || (signedIn() && data.ownerUid == uid());
+    }
+
+    // ---------- User profiles ----------
+    match /users/{userId} {
+      // Own profile, or staff reviewing profiles. Profiles are never
+      // world-readable, so pending profiles stay private.
+      allow get: if signedIn() && (uid() == userId || isStaff());
+      allow list: if isStaff();
+
+      // New users can only create their own pending regular profile.
+      // Nobody can self-approve or make themselves employee/admin.
+      allow create: if signedIn()
+        && uid() == userId
+        && request.resource.data.role == 'regular'
+        && request.resource.data.status == 'pending_review'
+        && request.resource.data.keys().hasOnly([
+          'name', 'email', 'accountType', 'role', 'status',
+          'savedJobIds', 'createdAt', 'updatedAt'
+        ])
+        && request.resource.data.accountType in ['Job seeker', 'Employer', 'Business', 'Student'];
+
+      // Owners may edit their own profile but never role/status.
+      // Admins may change anything (including promoting employees).
+      // Employees may approve/reject regular profiles, but cannot
+      // change roles or touch staff accounts.
+      allow update: if isAdmin()
+        || (signedIn() && uid() == userId
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['role', 'status']))
+        || (isStaff()
+            && resource.data.role == 'regular'
+            && request.resource.data.role == 'regular'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'reviewedBy', 'reviewedAt', 'updatedAt']));
+
+      allow delete: if isAdmin();
+    }
+
+    // ---------- Jobs ----------
+    match /jobs/{jobId} {
+      allow get, list: if canReadListing(resource.data);
+      allow create: if pendingSubmission(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'title', 'company', 'location', 'category', 'type', 'salary',
+          'benefits', 'description', 'ownerUid', 'status',
+          'createdAt', 'updatedAt'
+        ]);
+      // Only staff approve/reject. Owners cannot self-approve.
+      allow update: if isStaff();
+      allow delete: if isStaff() || (signedIn() && resource.data.ownerUid == uid());
+    }
+
+    // ---------- Companies ----------
+    match /companies/{companyId} {
+      allow get, list: if canReadListing(resource.data);
+      allow create: if pendingSubmission(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'name', 'category', 'location', 'website', 'about', 'benefits',
+          'ownerUid', 'status', 'createdAt', 'updatedAt'
+        ]);
+      allow update: if isStaff();
+      allow delete: if isStaff() || (signedIn() && resource.data.ownerUid == uid());
+    }
+
+    // ---------- Directory ----------
+    match /directory/{listingId} {
+      allow get, list: if canReadListing(resource.data);
+      allow create: if pendingSubmission(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'name', 'category', 'location', 'link', 'description',
+          'ownerUid', 'status', 'createdAt', 'updatedAt'
+        ]);
+      allow update: if isStaff();
+      allow delete: if isStaff() || (signedIn() && resource.data.ownerUid == uid());
+    }
+
+    // ---------- Events & courses ----------
+    match /events/{eventId} {
+      allow get, list: if canReadListing(resource.data);
+      allow create: if pendingSubmission(request.resource.data)
+        && request.resource.data.keys().hasOnly([
+          'title', 'when', 'where', 'price', 'link', 'description',
+          'ownerUid', 'status', 'createdAt', 'updatedAt'
+        ]);
+      allow update: if isStaff();
+      allow delete: if isStaff() || (signedIn() && resource.data.ownerUid == uid());
+    }
+
+    // ---------- Applications ----------
+    match /applications/{applicationId} {
+      allow get, list: if isStaff()
+        || (signedIn() && resource.data.applicantUid == uid());
+      allow create: if signedIn()
+        && request.resource.data.applicantUid == uid()
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly([
+          'jobId', 'jobTitle', 'applicantUid', 'name', 'email',
+          'message', 'status', 'createdAt'
+        ]);
+      allow update: if isStaff();
+      allow delete: if isStaff() || (signedIn() && resource.data.applicantUid == uid());
+    }
+
+    // ---------- Job alerts ----------
+    match /jobAlerts/{alertId} {
+      allow get, list: if isStaff()
+        || (signedIn() && resource.data.ownerUid == uid());
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == uid()
+        && request.resource.data.keys().hasOnly([
+          'ownerUid', 'email', 'keywords', 'status', 'createdAt'
+        ]);
+      allow update, delete: if isStaff()
+        || (signedIn() && resource.data.ownerUid == uid());
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

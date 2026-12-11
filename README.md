@@ -2,11 +2,13 @@
 
 **Jobs, businesses, and barakah for the Ummah.**
 
-UmmahWorks is an original Muslim careers and business platform by **Al-Islam MD (Muslim Developers)**, inspired by the idea of prayer-friendly job boards but with its own name, emerald-and-gold design, copy, and extra features. It is not affiliated with or copied from MuslimCareer.
+UmmahWorks is an original Muslim careers and business platform by **Al-Islam MD (Muslim Developers)**, with its own name, emerald-and-gold design, and copy. Live at **https://al-islam-dn.github.io/ummahworks/** (GitHub Pages, repo `Al-Islam-DN/ummahworks`).
+
+Real listings only. Every profile, job, company, directory listing, and event is **reviewed before it appears publicly**.
 
 ## Run locally
 
-No build step. Either open `index.html` in a browser, or serve the folder:
+No build step. Serve the folder (ES modules need http, not file://):
 
 ```bash
 cd ~/workspace/ummahworks
@@ -14,50 +16,64 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-## What's inside (first version)
+## What's inside
 
-- **Hero search** — keyword + location/category, filters the jobs board.
-- **Jobs board** — category, work type (Remote / Hybrid / On-site), and prayer-friendly benefit filters (Jumu'ah time, Prayer breaks, Eid off, Halal workplace), search, sort, Save jobs, and a job detail modal with an application form.
-- **Companies** — Al-Islam MD as the real featured company, plus clearly labeled sample profiles.
+- **Real accounts (Firebase Auth + Firestore)** — Regular sign in, Employee sign in, and Create account (Job seeker / Employer / Business / Student), email/password plus Google.
+- **Review before public** — new profiles start `pending_review`; jobs, companies, directory listings, and events start `pending`. Only `approved` items are shown publicly. Approved employees/admins get a Review Queue with Approve/Reject.
+- **Employee sign in** — same Firebase login, but the account must have `role` employee/admin and `status` approved, otherwise it is signed back out with an explanation.
+- **Jobs board** — approved jobs only, prayer-friendly benefit filters (Jumu'ah time, Prayer breaks, Eid off, Halal workplace), search, sort, save jobs to your account, apply with profile name/email/message.
+- **Companies / Directory / Events** — approved entries only, plus the real Al-Islam MD company, Al-Islam MD + Al-Quran Al Ghani directory entries, and the real Developing Webskill Course ($50).
 - **Products & Deals** — Al-Islam MD's real offers and prices ($100 subdomain website, $125 real-domain website, $50 Webskill Course, $50–$100+ Hifz/Madrasah/School websites, $100–$125 nonprofit, +$25 Play Store publishing add-on, $25–$100+ updates).
-- **Business Directory** — searchable/filterable masjids, madrasahs, schools, shops, developers/freelancers, nonprofits, plus real Al-Islam MD and Al-Quran Al Ghani listings.
-- **Events & Courses** — real Developing Webskill Course ($50) plus labeled sample events.
-- **Resume builder** — form with prayer-friendly preferences, live preview, draft saved in the browser, print / save-as-PDF.
-- **Post a Job / Add a Company** — validated forms that save locally and appear immediately as **Pending review**.
-- **Saved jobs count, job alerts signup, community success stories (labeled Sample), FAQ, employer CTA.**
-- **Accessibility** — labels on all fields, visible focus states, Esc closes the modal, aria-live result counts, skip link, responsive mobile layout with collapsible nav.
+- **Your submissions** — signed-in users see their own pending/approved/rejected submissions.
+- **Job alerts** — saved to your account (email sending is a later step).
+- **Accessibility** — labels, focus states, Esc closes modals, aria-live counts, skip link, responsive mobile nav.
 
-## Honest limits of this version
+## Firebase setup (one time)
 
-- Front-end only: no accounts, no shared database, no email sending, no payments yet.
-- Saved jobs, applications, resume drafts, alerts, and pending postings live in **this browser's localStorage** only.
-- Sample jobs/companies/events/stories are clearly labeled **Sample** and exist so every feature can be tested before real listings arrive. Al-Islam MD offers/prices and the Webskill Course are real.
-- Not deployed yet.
+1. Firebase Console → create project (for example `ummahworks`).
+2. Add a **Web app**, copy its config, and paste it into **`firebase-config.js`** — replace the `FIREBASE_CONFIG` placeholder values. That file is the only place config goes. The web `apiKey` is a public project identifier, not a secret; `firestore.rules` controls access.
+3. Authentication → Sign-in method → enable **Email/Password** and **Google**.
+4. Authentication → Settings → Authorized domains → add **`al-islam-dn.github.io`** (and `localhost` for local testing).
+5. Firestore Database → create database (production mode).
+6. Firestore → Rules → paste the contents of **`firestore.rules`** → Publish.
+7. Push the site files to GitHub `main`; GitHub Pages republishes automatically. Bump the `?v=` asset version in `index.html`/`app.js` on each release so browsers fetch fresh files.
 
-## Deploy to GitHub Pages (planned, not yet pushed)
+Until step 2 is done, the site stays browsable and sign-in shows an honest "Accounts are being set up" notice.
 
-Dawud chose a GitHub subdomain. Expected live URL: **https://al-islam-dn.github.io/ummahworks/**
-(repo `ummahworks` under the `Al-Islam-DN` organization). The site uses relative asset paths only and includes `.nojekyll`, so it works from that subpath.
+## First admin (Dawud)
 
-Steps, after Dawud approves the push/deploy:
+1. Open UmmahWorks → Create account with your email.
+2. Firebase Console → Firestore → `users` collection → open your document.
+3. Set **`role`** to `admin` and **`status`** to `approved`.
+4. Sign in with **Employee sign in**. The Review Queue appears in the nav.
 
-1. Create a public repo named `ummahworks` under the Al-Islam-DN org.
-2. Push `index.html`, `styles.css`, `app.js`, `README.md`, and `.nojekyll` to the `main` branch root.
-3. In repo Settings → Pages, set Source to "Deploy from a branch", branch `main`, folder `/ (root)`, and save.
-4. Wait for the Pages build, then open https://al-islam-dn.github.io/ummahworks/ and verify jobs, filters, save/apply, resume, and post-a-job on desktop and phone.
-5. Future updates: push to `main`; Pages republishes automatically. Bump a cache query on `styles.css`/`app.js` if a stale copy is seen.
+## Employee approval flow
 
-## Next steps
+1. Employee creates a regular account first.
+2. Admin approves their profile in the Review Queue, then in Firestore Console sets their `role` to `employee` (keep `status` = `approved`). Only admins can grant employee/admin roles; employees cannot promote anyone.
+3. Employee uses **Employee sign in** and can approve/reject pending profiles, jobs, companies, directory listings, and events.
 
-1. Deploy free to GitHub Pages as above, then add a custom domain when ready.
-2. Add Supabase accounts + database (job seekers, employers, companies, jobs, applications, directory, events) with row-level security.
-3. Add moderation/approval for jobs and companies, verified badges, and work-email verification.
-4. Add real email job alerts and application notifications.
-5. Add payments for featured jobs/company sponsorships once a payment method is ready.
-6. Replace sample listings with real masjids, madrasahs, schools, shops, and employers.
+## Data model
+
+- `users/{uid}` — name, email, accountType, role (`regular`/`employee`/`admin`), status (`pending_review`/`approved`/`rejected`), savedJobIds, createdAt, reviewedBy/At.
+- `jobs/{id}` — title, company, location, category, type, salary, benefits[], description, ownerUid, status (`pending`/`approved`/`rejected`), createdAt, reviewedBy/At.
+- `companies/{id}` — name, category, location, website, about, benefits[], ownerUid, status, createdAt, reviewedBy/At.
+- `directory/{id}` — name, category, location, link, description, ownerUid, status, createdAt, reviewedBy/At.
+- `events/{id}` — title, when, where, price, link, description, ownerUid, status, createdAt, reviewedBy/At.
+- `applications/{id}` — jobId, jobTitle, applicantUid, name, email, message, status, createdAt.
+- `jobAlerts/{id}` — ownerUid, email, keywords, status, createdAt.
+
+Security is enforced in `firestore.rules`: public read for approved listings only; profiles are private to owner + staff; nobody can self-approve or self-promote; submissions are created pending only; only staff approve/reject.
+
+## Honest limits
+
+- Email sending (alerts, application notifications, approval notices) is not wired yet; alerts/applications are stored in Firestore.
+- No payments yet for featured jobs/sponsorships.
+- Al-Islam MD company/directory/course entries are built into the page as approved real entries; everything else must be submitted and approved in Firestore.
 
 ## Links
 
+- UmmahWorks: https://al-islam-dn.github.io/ummahworks/
 - Al-Islam MD: https://al-islam-md.netlify.app
 - Al-Islam MD main site: https://business-1-phi.vercel.app
 - Al-Quran Al Ghani (free): https://al-quran-al-ghani.vercel.app

@@ -1,302 +1,621 @@
-"use strict";
-const $ = (s, r=document) => r.querySelector(s);
-const $$ = (s, r=document) => [...r.querySelectorAll(s)];
-const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+import { FIREBASE_CONFIG, isFirebaseConfigured } from "./firebase-config.js?v=2026.12.11.2";
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = {
-  get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
-  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
 };
 
-const BENEFITS = ["Jumu'ah time","Prayer breaks","Eid off","Halal workplace"];
-
-const seedJobs = [
-  {id:"sample-1",sample:true,title:"Quran Teacher (Weekend)",company:"Sample Madrasah",location:"Queens, NY",category:"Education",type:"On-site",salary:"$30–$40 / hour",benefits:["Prayer breaks","Eid off","Halal workplace"],posted:"2026-12-10",description:"Sample listing. Teach weekend Quran classes to children ages 7–12, track memorization progress, and communicate with parents."},
-  {id:"sample-2",sample:true,title:"Front-End Web Developer",company:"Sample Muslim Tech Studio",location:"Remote",category:"Technology",type:"Remote",salary:"$60k–$85k",benefits:["Jumu'ah time","Prayer breaks","Eid off"],posted:"2026-12-09",description:"Sample listing. Build accessible websites for Muslim businesses using HTML, CSS, and JavaScript."},
-  {id:"sample-3",sample:true,title:"Graphic Designer",company:"Sample Halal Brand Co.",location:"Remote",category:"Design",type:"Remote",salary:"$45k–$60k",benefits:["Prayer breaks","Eid off"],posted:"2026-12-08",description:"Sample listing. Design social posts, flyers, and brand assets for halal businesses."},
-  {id:"sample-4",sample:true,title:"School Office Administrator",company:"Sample Islamic School",location:"Brooklyn, NY",category:"Operations",type:"Hybrid",salary:"$42k–$52k",benefits:["Jumu'ah time","Prayer breaks","Eid off","Halal workplace"],posted:"2026-12-07",description:"Sample listing. Support admissions, family communication, scheduling, and records."},
-  {id:"sample-5",sample:true,title:"Youth Program Coordinator",company:"Sample Community Center",location:"Chicago, IL",category:"Community",type:"On-site",salary:"$48k–$58k",benefits:["Jumu'ah time","Prayer breaks","Halal workplace"],posted:"2026-12-06",description:"Sample listing. Plan youth halaqas, sports, mentoring, and community events."},
-  {id:"sample-6",sample:true,title:"Registered Nurse",company:"Sample Care Clinic",location:"Houston, TX",category:"Healthcare",type:"On-site",salary:"$75k–$95k",benefits:["Prayer breaks","Eid off"],posted:"2026-12-05",description:"Sample listing. Provide patient care in a respectful, family-centered clinic."},
-  {id:"sample-7",sample:true,title:"Arabic Language Tutor",company:"Sample Online Academy",location:"Remote",category:"Education",type:"Remote",salary:"$25–$35 / hour",benefits:["Prayer breaks","Eid off","Halal workplace"],posted:"2026-12-04",description:"Sample listing. Teach Arabic reading and conversation to beginners online."},
-  {id:"sample-8",sample:true,title:"Operations Manager",company:"Sample Halal Foods Group",location:"Dearborn, MI",category:"Business",type:"Hybrid",salary:"$70k–$90k",benefits:["Jumu'ah time","Eid off","Halal workplace"],posted:"2026-12-03",description:"Sample listing. Manage daily operations, vendors, and a growing halal food team."}
-];
+const BENEFITS = ["Jumu'ah time", "Prayer breaks", "Eid off", "Halal workplace"];
+const FIREBASE_VERSION = "10.14.1";
+const configured = isFirebaseConfigured(FIREBASE_CONFIG);
 
 const offers = [
-  ["Professional Business Website (Subdomain)","$100","Fast setup corporate or business website on a subdomain."],
-  ["Professional Business Website (Real Domain)","$125","Full custom domain business website."],
-  ["Developing Webskill Course","$50","Al-Islam D Webskill Academy digital development training."],
-  ["Hifz Website & Portal","$50–$100+","Quran memorization tracking and student portal. Prices vary by scope."],
-  ["Madrasah Website","$50–$100+","Islamic studies and madrasah community website. Prices vary by scope."],
-  ["School & Academy Website","$50–$100+","Educational institution portal with student admissions. Prices vary by scope."],
-  ["Nonprofit Organization Website","$100–$125","Charity, donation, and community outreach platform."],
-  ["Custom LMS & Portal","Custom price","Advanced learning management systems and custom portals."],
-  ["Google Play Store App Publishing","+$25 add-on","Publish your Android or web app directly onto the Google Play Store."],
-  ["Website Update & Upgrade","$25–$100+","Feature additions, redesigns, and content updates depending on scope."]
+  ["Professional Business Website (Subdomain)", "$100", "Fast setup corporate or business website on a subdomain."],
+  ["Professional Business Website (Real Domain)", "$125", "Full custom domain business website."],
+  ["Developing Webskill Course", "$50", "Al-Islam D Webskill Academy digital development training."],
+  ["Hifz Website & Portal", "$50–$100+", "Quran memorization tracking and student portal. Prices vary by scope."],
+  ["Madrasah Website", "$50–$100+", "Islamic studies and madrasah community website. Prices vary by scope."],
+  ["School & Academy Website", "$50–$100+", "Educational institution portal with student admissions. Prices vary by scope."],
+  ["Nonprofit Organization Website", "$100–$125", "Charity, donation, and community outreach platform."],
+  ["Custom LMS & Portal", "Custom price", "Advanced learning management systems and custom portals."],
+  ["Google Play Store App Publishing", "+$25 add-on", "Publish your Android or web app directly onto the Google Play Store."],
+  ["Website Update & Upgrade", "$25–$100+", "Feature additions, redesigns, and content updates depending on scope."]
 ];
 
-const seedCompanies = [
-  {id:"al-islam-md",real:true,name:"Al-Islam MD",category:"Web Development",location:"Remote / New York",website:"https://al-islam-md.netlify.app",about:"Muslim-led web development company led by Dawud Ehtasham, Owner & Lead Developer. Builders of Al-Quran Al Ghani, Hifz portals, madrasah and school websites, business websites, and Google Play apps.",benefits:BENEFITS},
-  {id:"sample-co-1",sample:true,name:"Sample Islamic School",category:"Education",location:"Brooklyn, NY",website:"",about:"Sample profile. A school serving Muslim families with strong academics and character.",benefits:["Jumu'ah time","Prayer breaks","Eid off","Halal workplace"]},
-  {id:"sample-co-2",sample:true,name:"Sample Halal Brand Co.",category:"Design & Marketing",location:"Remote",website:"",about:"Sample profile. Branding and design for halal businesses.",benefits:["Prayer breaks","Eid off"]},
-  {id:"sample-co-3",sample:true,name:"Sample Community Center",category:"Community",location:"Chicago, IL",website:"",about:"Sample profile. Youth programs, family services, and community events.",benefits:["Jumu'ah time","Prayer breaks","Halal workplace"]}
+// Real, approved Al-Islam MD entries. Everything else must come from
+// Firestore with status "approved" after employee/admin review.
+const realCompanies = [{
+  id: "al-islam-md", real: true, status: "approved", name: "Al-Islam MD",
+  category: "Web Development", location: "Remote / New York",
+  website: "https://al-islam-md.netlify.app",
+  about: "Muslim-led web development company led by Dawud Ehtasham, Owner & Lead Developer. Builders of Al-Quran Al Ghani, Hifz portals, madrasah and school websites, business websites, and Google Play apps.",
+  benefits: BENEFITS
+}];
+const realDirectory = [
+  { id: "al-islam-md", real: true, status: "approved", name: "Al-Islam MD", category: "Web Development", location: "Remote / New York", description: "Websites and portals for masjids, madrasahs, schools, nonprofits, and Muslim businesses.", link: "https://al-islam-md.netlify.app" },
+  { id: "al-quran-al-ghani", real: true, status: "approved", name: "Al-Quran Al Ghani", category: "Quran Website", location: "Online", description: "Free Quran website with recitation, Hifz tools, exact 15-line pages, and a Muslim AI popup.", link: "https://al-quran-al-ghani.vercel.app" }
 ];
+const realEvents = [{
+  id: "developing-webskill-course", real: true, status: "approved",
+  title: "Developing Webskill Course", when: "Enroll anytime",
+  where: "Online · Al-Islam D Webskill Academy", price: "$50",
+  description: "Learn digital development skills and start building real websites.",
+  link: "https://al-islam-md.netlify.app"
+}];
 
-const directory = [
-  {name:"Al-Islam MD",category:"Web Development",location:"Remote / New York",real:true,desc:"Websites and portals for masjids, madrasahs, schools, nonprofits, and Muslim businesses.",link:"https://al-islam-md.netlify.app"},
-  {name:"Al-Quran Al Ghani",category:"Developer / Freelancer",location:"Online",real:true,desc:"Free Quran website with recitation, Hifz tools, exact 15-line pages, and a Muslim AI popup.",link:"https://al-quran-al-ghani.vercel.app"},
-  {name:"Sample Masjid",category:"Masjid",location:"Queens, NY",sample:true,desc:"Sample listing. Daily prayers, Jumu'ah, classes, and community programs."},
-  {name:"Sample Madrasah",category:"Madrasah",location:"Brooklyn, NY",sample:true,desc:"Sample listing. Weekend Quran and Islamic studies for children."},
-  {name:"Sample Islamic School",category:"School",location:"Chicago, IL",sample:true,desc:"Sample listing. Full-time Islamic education with strong academics."},
-  {name:"Sample Halal Market",category:"Shop",location:"Dearborn, MI",sample:true,desc:"Sample listing. Halal groceries, meat, and family essentials."},
-  {name:"Sample Muslim Designer",category:"Developer / Freelancer",location:"Remote",sample:true,desc:"Sample listing. Logos, flyers, and social media design."},
-  {name:"Sample Relief Nonprofit",category:"Nonprofit",location:"Houston, TX",sample:true,desc:"Sample listing. Food support and family assistance programs."}
-];
-
-const events = [
-  {title:"Developing Webskill Course",real:true,when:"Enroll anytime",where:"Online · Al-Islam D Webskill Academy",price:"$50",desc:"Learn digital development skills and start building real websites."},
-  {title:"Sample: Muslim Professionals Networking Night",sample:true,when:"Sample date",where:"Sample city",price:"Free",desc:"Sample event. Meet Muslim professionals, founders, and mentors."},
-  {title:"Sample: Hifz Teachers Workshop",sample:true,when:"Sample date",where:"Online",price:"Free",desc:"Sample event. Practical tools for tracking memorization and motivating students."},
-  {title:"Sample: Halal Business Expo",sample:true,when:"Sample date",where:"Sample city",price:"Free",desc:"Sample event. Discover Muslim-owned shops, services, and startups."}
-];
-
-const stories = [
-  {name:"Sample story: Amina, Quran Teacher",text:"Sample story. “I filtered for Eid off and prayer breaks, and found a weekend teaching role that fits my family and my faith.”"},
-  {name:"Sample story: Yusuf, Web Developer",text:"Sample story. “Remote work with Jumu'ah time protected changed everything. I finally did not have to choose.”"},
-  {name:"Sample story: Maryam, School Administrator",text:"Sample story. “The company profile showed benefits clearly before I applied. That honesty matters.”"}
-];
-
+let fb = null;              // Firebase modules + app/auth/db once loaded
+let currentUser = null;     // Firebase Auth user
+let profile = null;         // users/{uid} document
+let approvedJobs = [];
+let approvedCompanies = [];
+let approvedDirectory = [];
+let approvedEvents = [];
+let mySubmissions = [];
 let saved = new Set(store.get("uw_saved", []));
-let userJobs = store.get("uw_userJobs", []);
-let userCompanies = store.get("uw_userCompanies", []);
 
-const allJobs = () => [...userJobs, ...seedJobs];
-const allCompanies = () => [...userCompanies, ...seedCompanies];
-const chips = arr => `<div class="chips">${(arr||[]).map(b=>`<span class="chip">${esc(b)}</span>`).join("")}</div>`;
-const badge = item => item.pending ? `<span class="badge pending">Pending review</span>` : item.real ? `<span class="badge real">Real listing</span>` : item.sample ? `<span class="badge sample">Sample</span>` : "";
+const isStaff = () => Boolean(profile && ["employee", "admin"].includes(profile.role) && profile.status === "approved");
+const chips = arr => `<div class="chips">${(arr || []).map(b => `<span class="chip">${esc(b)}</span>`).join("")}</div>`;
+const badge = item => item.status === "pending" ? `<span class="badge pending">Pending review</span>`
+  : item.status === "rejected" ? `<span class="badge rejected">Rejected</span>`
+  : item.real ? `<span class="badge real">Al-Islam MD</span>`
+  : `<span class="badge approved">Approved</span>`;
+const tsValue = v => v?.toMillis ? v.toMillis() : (v?.seconds ? v.seconds * 1000 : Date.parse(v || 0) || 0);
 
-function updateStats(){
-  $("#statJobs").textContent = allJobs().length;
-  $("#statCompanies").textContent = allCompanies().length;
-  $("#statDirectory").textContent = directory.length;
+function setAuthMessage(msg) { $("#authMsg").textContent = msg || ""; }
+function requireConfigured(msgEl) {
+  if (configured) return true;
+  const msg = "Accounts are being set up. Firebase is not connected yet, so this is paused.";
+  if (msgEl) msgEl.textContent = msg;
+  $("#setupBanner").hidden = false;
+  return false;
+}
+function requireSignedIn(msgEl) {
+  if (!requireConfigured(msgEl)) return false;
+  if (currentUser) return true;
+  if (msgEl) msgEl.textContent = "Please sign in first. Submissions are reviewed before they appear publicly.";
+  openAuth("regular");
+  return false;
+}
+
+/* ---------------- Rendering ---------------- */
+function updateStats() {
+  $("#statJobs").textContent = approvedJobs.length;
+  $("#statCompanies").textContent = realCompanies.length + approvedCompanies.length;
+  $("#statDirectory").textContent = realDirectory.length + approvedDirectory.length;
   $("#savedCount").textContent = saved.size;
 }
 
-function renderJobs(){
+function renderJobs() {
   const kw = $("#filterKeyword").value.trim().toLowerCase();
   const cat = $("#filterCategory").value;
   const type = $("#filterType").value;
   const sort = $("#filterSort").value;
-  const benefits = $$('input[name="benefit"]:checked', $("#jobFilters")).map(i=>i.value);
+  const benefits = $$('input[name="benefit"]:checked', $("#jobFilters")).map(i => i.value);
   const savedOnly = $("#savedOnly").checked;
-  let jobs = allJobs().filter(j => {
+  let jobs = approvedJobs.filter(j => {
     const hay = `${j.title} ${j.company} ${j.location} ${j.category} ${j.description}`.toLowerCase();
-    return (!kw || hay.includes(kw)) && (!cat || j.category===cat) && (!type || j.type===type)
-      && benefits.every(b => (j.benefits||[]).includes(b)) && (!savedOnly || saved.has(j.id));
+    return (!kw || hay.includes(kw)) && (!cat || j.category === cat) && (!type || j.type === type)
+      && benefits.every(b => (j.benefits || []).includes(b)) && (!savedOnly || saved.has(j.id));
   });
-  jobs.sort((a,b)=> sort==="title" ? a.title.localeCompare(b.title) : sort==="company" ? a.company.localeCompare(b.company) : String(b.posted).localeCompare(String(a.posted)));
-  $("#jobResultCount").textContent = `${jobs.length} job${jobs.length===1?"":"s"} found`;
+  jobs.sort((a, b) => sort === "title" ? a.title.localeCompare(b.title)
+    : sort === "company" ? a.company.localeCompare(b.company)
+    : tsValue(b.createdAt) - tsValue(a.createdAt));
+  $("#jobResultCount").textContent = approvedJobs.length === 0
+    ? "No approved jobs yet."
+    : `${jobs.length} approved job${jobs.length === 1 ? "" : "s"} found`;
   $("#noJobs").hidden = jobs.length > 0;
-  $("#jobList").innerHTML = jobs.map(j=>`
+  $("#noJobs").textContent = approvedJobs.length === 0
+    ? "No approved jobs yet. Employers can post a job for review."
+    : "No approved jobs match those filters yet. Try clearing a filter.";
+  $("#jobList").innerHTML = jobs.map(j => `
     <article class="card">
       ${badge(j)}
       <h3>${esc(j.title)}</h3>
       <p class="meta"><strong>${esc(j.company)}</strong> · ${esc(j.location)}</p>
       <p class="meta">${esc(j.category)} · ${esc(j.type)}${j.salary ? " · " + esc(j.salary) : ""}</p>
       ${chips(j.benefits)}
-      <p>${esc(j.description).slice(0,150)}${j.description.length>150?"…":""}</p>
+      <p>${esc(String(j.description || "").slice(0, 150))}${String(j.description || "").length > 150 ? "…" : ""}</p>
       <div class="actions">
         <button class="btn btn-gold btn-small" data-apply="${esc(j.id)}">View &amp; Apply</button>
-        <button class="btn btn-emerald btn-small" data-save="${esc(j.id)}" aria-pressed="${saved.has(j.id)}">${saved.has(j.id)?"Saved":"Save"}</button>
+        <button class="btn btn-emerald btn-small" data-save="${esc(j.id)}" aria-pressed="${saved.has(j.id)}">${saved.has(j.id) ? "Saved" : "Save"}</button>
       </div>
     </article>`).join("");
   updateStats();
 }
 
-function openJob(id){
-  const j = allJobs().find(x=>x.id===id); if(!j) return;
+function openJob(id) {
+  const j = approvedJobs.find(x => x.id === id);
+  if (!j) return;
   $("#modalBody").innerHTML = `
     ${badge(j)}
     <h3 id="modalTitle">${esc(j.title)}</h3>
-    <p class="meta"><strong>${esc(j.company)}</strong> · ${esc(j.location)} · ${esc(j.category)} · ${esc(j.type)}${j.salary?" · "+esc(j.salary):""}</p>
+    <p class="meta"><strong>${esc(j.company)}</strong> · ${esc(j.location)} · ${esc(j.category)} · ${esc(j.type)}${j.salary ? " · " + esc(j.salary) : ""}</p>
     ${chips(j.benefits)}
     <p>${esc(j.description)}</p>
-    ${j.sample ? "<p><strong>Note:</strong> This is a sample listing for testing. Applications save in this browser only.</p>" : ""}
     <form id="applyForm" class="panel-form" style="box-shadow:none">
       <h4 style="margin:0">Apply for this job</h4>
-      <label>Your name <input name="name" required></label>
-      <label>Email <input name="email" type="email" required></label>
+      <p class="section-copy">You must be signed in to apply. Your application is visible to you and Al-Islam MD reviewers.</p>
+      <label>Your name <input name="name" required value="${esc(profile?.name || "")}"></label>
+      <label>Email <input name="email" type="email" required value="${esc(currentUser?.email || "")}"></label>
       <label>Message <textarea name="message" rows="4" placeholder="Assalamu alaikum, I am interested because…"></textarea></label>
-      <button class="btn btn-gold" type="submit">Save application</button>
+      <button class="btn btn-gold" type="submit">Submit application</button>
       <p class="form-msg" id="applyMsg" aria-live="polite"></p>
     </form>`;
   $("#jobModal").hidden = false;
   $("#modalClose").focus();
-  $("#applyForm").addEventListener("submit", e=>{
+  $("#applyForm").addEventListener("submit", async e => {
     e.preventDefault();
+    const msg = $("#applyMsg");
+    if (!requireSignedIn(msg)) return;
     const fd = new FormData(e.target);
-    const apps = store.get("uw_applications", []);
-    apps.push({jobId:j.id, jobTitle:j.title, name:fd.get("name"), email:fd.get("email"), message:fd.get("message"), at:new Date().toISOString()});
-    store.set("uw_applications", apps);
-    $("#applyMsg").textContent = "Application saved in this browser. Jazakumullah khayran!";
-    e.target.reset();
+    try {
+      await fb.fs.addDoc(fb.fs.collection(fb.db, "applications"), {
+        jobId: j.id, jobTitle: j.title, applicantUid: currentUser.uid,
+        name: fd.get("name"), email: fd.get("email"), message: fd.get("message"),
+        status: "pending", createdAt: fb.fs.serverTimestamp()
+      });
+      msg.textContent = "Application submitted. Jazakumullah khayran!";
+      e.target.reset();
+    } catch (err) { msg.textContent = friendlyError(err); }
   });
 }
-function closeModal(){ $("#jobModal").hidden = true; }
+function closeModal() { $("#jobModal").hidden = true; }
 
-function renderCompanies(){
-  $("#companyList").innerHTML = allCompanies().map(c=>`
+function renderCompanies() {
+  const list = [...realCompanies, ...approvedCompanies];
+  $("#noCompanies").hidden = list.length > 0;
+  $("#companyList").innerHTML = list.map(c => `
     <article class="card">
       ${badge(c)}
       <h3>${esc(c.name)}</h3>
-      <p class="meta">${esc(c.category)} · ${esc(c.location||"")}</p>
-      <p>${esc(c.about)}</p>
+      <p class="meta">${esc(c.category)} · ${esc(c.location || "")}</p>
+      <p>${esc(c.about || c.description || "")}</p>
       ${chips(c.benefits)}
       <div class="actions">
         ${c.website ? `<a class="btn btn-gold btn-small" href="${esc(c.website)}" target="_blank" rel="noopener">Visit website</a>` : ""}
-        ${c.id==="al-islam-md" ? `<a class="btn btn-emerald btn-small" href="https://business-1-phi.vercel.app" target="_blank" rel="noopener">Main site</a>` : ""}
+        ${c.id === "al-islam-md" ? `<a class="btn btn-emerald btn-small" href="https://business-1-phi.vercel.app" target="_blank" rel="noopener">Main site</a>` : ""}
       </div>
     </article>`).join("");
+  updateStats();
 }
 
-function renderDeals(){
-  $("#dealList").innerHTML = offers.map(([t,p,d])=>`
+function renderDeals() {
+  $("#dealList").innerHTML = offers.map(([t, p, d]) => `
     <article class="card"><span class="badge real">Al-Islam MD</span><h3>${esc(t)}</h3><p class="price">${esc(p)}</p><p>${esc(d)}</p>
     <div class="actions"><a class="btn btn-emerald btn-small" href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Order / learn more</a></div></article>`).join("");
 }
 
-function renderDirectory(){
+function renderDirectory() {
   const q = $("#dirSearch").value.trim().toLowerCase();
   const cat = $("#dirCategory").value;
-  const list = directory.filter(d=>{
-    const hay = `${d.name} ${d.category} ${d.location} ${d.desc}`.toLowerCase();
-    return (!q || hay.includes(q)) && (!cat || d.category===cat);
+  const list = [...realDirectory, ...approvedDirectory].filter(d => {
+    const hay = `${d.name} ${d.category} ${d.location} ${d.description}`.toLowerCase();
+    return (!q || hay.includes(q)) && (!cat || d.category === cat);
   });
-  $("#noDirectory").hidden = list.length>0;
-  $("#directoryList").innerHTML = list.map(d=>`
-    <article class="card">${badge(d)}<h3>${esc(d.name)}</h3><p class="meta">${esc(d.category)} · ${esc(d.location)}</p><p>${esc(d.desc)}</p>
-    ${d.link?`<div class="actions"><a class="btn btn-gold btn-small" href="${esc(d.link)}" target="_blank" rel="noopener">Visit</a></div>`:""}</article>`).join("");
+  $("#noDirectory").hidden = list.length > 0;
+  $("#directoryList").innerHTML = list.map(d => `
+    <article class="card">${badge(d)}<h3>${esc(d.name)}</h3><p class="meta">${esc(d.category)} · ${esc(d.location || "")}</p><p>${esc(d.description)}</p>
+    ${d.link ? `<div class="actions"><a class="btn btn-gold btn-small" href="${esc(d.link)}" target="_blank" rel="noopener">Visit</a></div>` : ""}</article>`).join("");
+  updateStats();
 }
 
-function renderEvents(){
-  $("#eventList").innerHTML = events.map(e=>`
-    <article class="card">${badge(e)}<h3>${esc(e.title)}</h3><p class="meta">${esc(e.when)} · ${esc(e.where)}</p><p class="price">${esc(e.price)}</p><p>${esc(e.desc)}</p>
-    ${e.real?`<div class="actions"><a class="btn btn-gold btn-small" href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Enroll</a></div>`:""}</article>`).join("");
+function renderEvents() {
+  const list = [...realEvents, ...approvedEvents];
+  $("#noEvents").hidden = list.length > 0;
+  $("#eventList").innerHTML = list.map(e => `
+    <article class="card">${badge(e)}<h3>${esc(e.title)}</h3><p class="meta">${esc(e.when)} · ${esc(e.where)}</p>${e.price ? `<p class="price">${esc(e.price)}</p>` : ""}<p>${esc(e.description)}</p>
+    ${e.link ? `<div class="actions"><a class="btn btn-gold btn-small" href="${esc(e.link)}" target="_blank" rel="noopener">${e.real ? "Enroll" : "Learn more"}</a></div>` : ""}</article>`).join("");
 }
 
-function renderStories(){
-  $("#storyList").innerHTML = stories.map(s=>`<article class="card"><span class="badge sample">Sample</span><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></article>`).join("");
+function renderMySubmissions() {
+  const wrap = $("#mySubmissions");
+  wrap.hidden = !currentUser;
+  if (!currentUser) return;
+  $("#mySubmissionList").innerHTML = mySubmissions.length ? mySubmissions.map(s => `
+    <article class="card">${badge(s)}<h3>${esc(s.title || s.name)}</h3>
+    <p class="meta">${esc(s.kind)} · ${esc(s.status === "pending" ? "Waiting for review" : s.status)}</p>
+    <p>${esc(s.description || s.about || "")}</p></article>`).join("")
+    : `<p class="empty">You have not submitted anything yet. Jobs, companies, listings, and events you submit will show here while they wait for review.</p>`;
 }
 
-function renderResume(data={}){
-  const prefs = data.pref || [];
-  $("#resumePreview").innerHTML = `
-    <h3>${esc(data.name || "Your Name")}</h3>
-    <p class="resume-title">${esc(data.title || "Your job title")}</p>
-    <p>${esc([data.email, data.location].filter(Boolean).join(" · ") || "email@example.com · City, State")}</p>
-    <h4>Skills</h4><p>${esc(data.skills || "Add your skills…")}</p>
-    <h4>Experience</h4><p>${esc(data.experience || "Add your experience…")}</p>
-    <h4>Education</h4><p>${esc(data.education || "Add your education…")}</p>
-    <h4>Prayer-friendly preferences</h4><p>${prefs.length ? esc(prefs.join(", ")) : "None selected yet."}</p>
-    <p style="margin-top:1.2rem;color:#5a6b62;font-size:.85rem">Resume built with UmmahWorks by Al-Islam MD.</p>`;
-}
-function resumeDataFromForm(){
-  const fd = new FormData($("#resumeForm"));
-  return {name:fd.get("name"),title:fd.get("title"),email:fd.get("email"),location:fd.get("location"),
-    skills:fd.get("skills"),experience:fd.get("experience"),education:fd.get("education"),pref:fd.getAll("pref")};
-}
-function loadResume(){
-  const d = store.get("uw_resume", null);
-  if(d){
-    const f = $("#resumeForm");
-    ["name","title","email","location","skills","experience","education"].forEach(k=>{ if(f.elements[k]) f.elements[k].value = d[k]||""; });
-    $$('input[name="pref"]', f).forEach(i=> i.checked = (d.pref||[]).includes(i.value));
-    renderResume(d);
-  } else renderResume({});
+function renderAccount() {
+  const banner = $("#accountBanner");
+  $("#signInBtn").hidden = Boolean(currentUser);
+  $("#signOutBtn").hidden = !currentUser;
+  $("#reviewNav").hidden = !isStaff();
+  $("#review").hidden = !isStaff();
+  if (!currentUser) { banner.hidden = true; banner.textContent = ""; return; }
+  const label = !profile ? "Profile loading…"
+    : profile.role === "admin" && profile.status === "approved" ? "Admin"
+    : profile.role === "employee" && profile.status === "approved" ? "Employee"
+    : profile.status === "approved" ? "Approved"
+    : profile.status === "rejected" ? "Rejected"
+    : "Pending review";
+  banner.hidden = false;
+  banner.innerHTML = `<strong>Assalamu alaikum${profile?.name ? ", " + esc(profile.name) : ""}.</strong>
+    Account status: <span class="badge ${label === "Pending review" ? "pending" : label === "Rejected" ? "rejected" : "approved"}">${esc(label)}</span>
+    ${label === "Pending review" ? "Your profile is not public until an Al-Islam MD employee or admin approves it." : ""}
+    ${isStaff() ? `<a href="#review">Open review queue</a>` : ""}`;
 }
 
-/* Events */
-$("#navToggle").addEventListener("click", ()=>{
+/* ---------------- Firebase ---------------- */
+function friendlyError(err) {
+  const code = err?.code || "";
+  const map = {
+    "auth/invalid-email": "That email does not look right. Please check it.",
+    "auth/user-not-found": "No account found with that email. Create an account first.",
+    "auth/wrong-password": "Incorrect password. Please try again.",
+    "auth/invalid-credential": "Email or password is incorrect. Please try again.",
+    "auth/email-already-in-use": "That email already has an account. Sign in instead.",
+    "auth/weak-password": "Password is too weak. Use at least 6 characters.",
+    "auth/operation-not-allowed": "That sign-in method is not enabled yet in Firebase. Please tell Al-Islam MD admin.",
+    "auth/popup-closed-by-user": "Google sign-in was closed before finishing.",
+    "auth/unauthorized-domain": "This website domain is not authorized in Firebase yet. Admin: add al-islam-dn.github.io in Authentication settings.",
+    "permission-denied": "Permission denied. Your account may still be pending review, or Firestore rules need to be published.",
+    "unavailable": "Firebase is temporarily unavailable. Please try again in a moment."
+  };
+  return map[code] || err?.message || "Something went wrong. Please try again.";
+}
+
+async function initFirebase() {
+  if (!configured) {
+    $("#setupBanner").hidden = false;
+    $$("#authModal .auth-panel button, #authModal .auth-panel input, #authModal .auth-panel select").forEach(el => { el.disabled = true; });
+    setAuthMessage("Accounts are being set up. Firebase is not connected yet.");
+    return;
+  }
+  const base = `https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}`;
+  const [appMod, authMod, fsMod] = await Promise.all([
+    import(`${base}/firebase-app.js`),
+    import(`${base}/firebase-auth.js`),
+    import(`${base}/firebase-firestore.js`)
+  ]);
+  const app = appMod.initializeApp(FIREBASE_CONFIG);
+  fb = { app, auth: authMod.getAuth(app), db: fsMod.getFirestore(app), authMod, fs: fsMod };
+  await loadPublicData();
+  authMod.onAuthStateChanged(fb.auth, async user => {
+    currentUser = user;
+    profile = null;
+    if (user) {
+      await ensureProfile(user);
+      await loadProfile(user.uid);
+      saved = new Set(profile?.savedJobIds || [...saved]);
+      await loadMySubmissions();
+      if (isStaff()) await loadReviewQueue();
+    } else {
+      mySubmissions = [];
+      saved = new Set(store.get("uw_saved", []));
+    }
+    renderAccount(); renderJobs(); renderMySubmissions();
+  });
+}
+
+async function ensureProfile(user, extra = {}) {
+  const ref = fb.fs.doc(fb.db, "users", user.uid);
+  const snap = await fb.fs.getDoc(ref);
+  if (!snap.exists()) {
+    await fb.fs.setDoc(ref, {
+      name: extra.name || user.displayName || "",
+      email: user.email || "",
+      accountType: extra.accountType || "Job seeker",
+      role: "regular",
+      status: "pending_review",
+      savedJobIds: [],
+      createdAt: fb.fs.serverTimestamp(),
+      updatedAt: fb.fs.serverTimestamp()
+    });
+  }
+}
+async function loadProfile(uid) {
+  const snap = await fb.fs.getDoc(fb.fs.doc(fb.db, "users", uid));
+  profile = snap.exists() ? { id: uid, ...snap.data() } : null;
+}
+
+async function queryApproved(collectionName) {
+  const q = fb.fs.query(fb.fs.collection(fb.db, collectionName), fb.fs.where("status", "==", "approved"));
+  const snap = await fb.fs.getDocs(q);
+  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+async function loadPublicData() {
+  try {
+    [approvedJobs, approvedCompanies, approvedDirectory, approvedEvents] = await Promise.all([
+      queryApproved("jobs"), queryApproved("companies"), queryApproved("directory"), queryApproved("events")
+    ]);
+  } catch (err) {
+    console.warn("UmmahWorks public data load failed", err);
+  }
+  renderJobs(); renderCompanies(); renderDirectory(); renderEvents();
+}
+
+async function loadMySubmissions() {
+  if (!currentUser || !fb) { mySubmissions = []; return; }
+  const kinds = [["jobs", "Job"], ["companies", "Company"], ["directory", "Directory listing"], ["events", "Event / course"]];
+  const results = [];
+  for (const [col, kind] of kinds) {
+    try {
+      const q = fb.fs.query(fb.fs.collection(fb.db, col), fb.fs.where("ownerUid", "==", currentUser.uid));
+      const snap = await fb.fs.getDocs(q);
+      snap.docs.forEach(d => results.push({ id: d.id, collection: col, kind, ...d.data() }));
+    } catch (err) { console.warn("My submissions load failed", col, err); }
+  }
+  mySubmissions = results.sort((a, b) => tsValue(b.createdAt) - tsValue(a.createdAt));
+}
+
+/* ---------------- Auth UI ---------------- */
+function openAuth(tab = "regular") {
+  $("#authModal").hidden = false;
+  switchAuthTab(tab);
+  if (!configured) setAuthMessage("Accounts are being set up. Firebase is not connected yet.");
+  $(`#panel-${tab} input`)?.focus();
+}
+function closeAuth() { $("#authModal").hidden = true; }
+function switchAuthTab(tab) {
+  $$("[data-auth-tab]").forEach(btn => {
+    const active = btn.dataset.authTab === tab;
+    btn.setAttribute("aria-selected", String(active));
+    btn.classList.toggle("active", active);
+  });
+  ["regular", "employee", "create"].forEach(name => { $(`#panel-${name}`).hidden = name !== tab; });
+  setAuthMessage(configured ? "" : "Accounts are being set up. Firebase is not connected yet.");
+}
+
+async function finishSignIn(mode) {
+  await ensureProfile(currentUser);
+  await loadProfile(currentUser.uid);
+  if (mode === "employee" && !isStaff()) {
+    await fb.authMod.signOut(fb.auth);
+    currentUser = null; profile = null;
+    renderAccount();
+    throw new Error("Employee access is approved by Al-Islam MD admin only. Regular users should use Regular sign in.");
+  }
+  renderAccount();
+  closeAuth();
+  if (isStaff()) { await loadReviewQueue(); document.getElementById("review").scrollIntoView({ behavior: "smooth" }); }
+}
+
+async function emailSignIn(form, mode) {
+  if (!requireConfigured($("#authMsg"))) return;
+  const fd = new FormData(form);
+  setAuthMessage("Signing in…");
+  try {
+    const cred = await fb.authMod.signInWithEmailAndPassword(fb.auth, fd.get("email"), fd.get("password"));
+    currentUser = cred.user;
+    await finishSignIn(mode);
+  } catch (err) { setAuthMessage(friendlyError(err)); }
+}
+async function googleSignIn(mode) {
+  if (!requireConfigured($("#authMsg"))) return;
+  setAuthMessage("Opening Google sign-in…");
+  try {
+    const provider = new fb.authMod.GoogleAuthProvider();
+    const cred = await fb.authMod.signInWithPopup(fb.auth, provider);
+    currentUser = cred.user;
+    await finishSignIn(mode);
+  } catch (err) { setAuthMessage(friendlyError(err)); }
+}
+async function createAccount(form) {
+  if (!requireConfigured($("#authMsg"))) return;
+  const fd = new FormData(form);
+  setAuthMessage("Creating your account…");
+  try {
+    const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, fd.get("email"), fd.get("password"));
+    currentUser = cred.user;
+    if (fd.get("name")) await fb.authMod.updateProfile(cred.user, { displayName: fd.get("name") }).catch(() => {});
+    await ensureProfile(cred.user, { name: fd.get("name"), accountType: fd.get("accountType") });
+    await loadProfile(cred.user.uid);
+    renderAccount();
+    setAuthMessage("Account created. Your profile is Pending review and is not public until approved.");
+    form.reset();
+    setTimeout(closeAuth, 1400);
+  } catch (err) { setAuthMessage(friendlyError(err)); }
+}
+
+/* ---------------- Review queue ---------------- */
+async function loadReviewQueue() {
+  if (!isStaff() || !fb) return;
+  const msg = $("#reviewMsg");
+  msg.textContent = "Loading review queue…";
+  const groups = [
+    ["users", "Profile", "pending_review"],
+    ["jobs", "Job", "pending"],
+    ["companies", "Company", "pending"],
+    ["directory", "Directory listing", "pending"],
+    ["events", "Event / course", "pending"]
+  ];
+  const items = [];
+  try {
+    for (const [col, kind, status] of groups) {
+      const q = fb.fs.query(fb.fs.collection(fb.db, col), fb.fs.where("status", "==", status));
+      const snap = await fb.fs.getDocs(q);
+      snap.docs.forEach(d => items.push({ id: d.id, collection: col, kind, ...d.data() }));
+    }
+  } catch (err) { msg.textContent = friendlyError(err); return; }
+  items.sort((a, b) => tsValue(a.createdAt) - tsValue(b.createdAt));
+  $("#noReview").hidden = items.length > 0;
+  msg.textContent = items.length ? `${items.length} item${items.length === 1 ? "" : "s"} waiting for review.` : "";
+  $("#reviewList").innerHTML = items.map(item => `
+    <article class="card review-card">
+      <span class="badge pending">Pending review</span>
+      <h3>${esc(item.title || item.name || item.email || item.id)}</h3>
+      <p class="meta">${esc(item.kind)}${item.email ? " · " + esc(item.email) : ""}${item.accountType ? " · " + esc(item.accountType) : ""}${item.company ? " · " + esc(item.company) : ""}${item.category ? " · " + esc(item.category) : ""}${item.location ? " · " + esc(item.location) : ""}</p>
+      <p>${esc(item.description || item.about || (item.collection === "users" ? "New UmmahWorks profile waiting for approval before it becomes public." : ""))}</p>
+      ${item.website || item.link ? `<p><a href="${esc(item.website || item.link)}" target="_blank" rel="noopener">${esc(item.website || item.link)}</a></p>` : ""}
+      ${chips(item.benefits)}
+      <div class="actions">
+        <button class="btn btn-gold btn-small" data-review="approved" data-collection="${esc(item.collection)}" data-id="${esc(item.id)}">Approve</button>
+        <button class="btn btn-emerald btn-small" data-review="rejected" data-collection="${esc(item.collection)}" data-id="${esc(item.id)}">Reject</button>
+      </div>
+    </article>`).join("");
+}
+
+async function reviewItem(collectionName, id, decision) {
+  const msg = $("#reviewMsg");
+  try {
+    await fb.fs.updateDoc(fb.fs.doc(fb.db, collectionName, id), {
+      status: decision,
+      reviewedBy: currentUser.uid,
+      reviewedAt: fb.fs.serverTimestamp(),
+      updatedAt: fb.fs.serverTimestamp()
+    });
+    msg.textContent = decision === "approved" ? "Approved. It is now public." : "Rejected. It stays hidden.";
+    await loadReviewQueue();
+    await loadPublicData();
+  } catch (err) { msg.textContent = friendlyError(err); }
+}
+
+/* ---------------- Submissions ---------------- */
+async function submitPending(collectionName, data, msgEl, successText) {
+  if (!requireSignedIn(msgEl)) return false;
+  try {
+    await fb.fs.addDoc(fb.fs.collection(fb.db, collectionName), {
+      ...data,
+      ownerUid: currentUser.uid,
+      status: "pending",
+      createdAt: fb.fs.serverTimestamp(),
+      updatedAt: fb.fs.serverTimestamp()
+    });
+    msgEl.textContent = successText;
+    await loadMySubmissions();
+    renderMySubmissions();
+    return true;
+  } catch (err) { msgEl.textContent = friendlyError(err); return false; }
+}
+
+async function toggleSaved(id) {
+  saved.has(id) ? saved.delete(id) : saved.add(id);
+  store.set("uw_saved", [...saved]);
+  renderJobs();
+  if (configured && currentUser && fb) {
+    try {
+      await fb.fs.updateDoc(fb.fs.doc(fb.db, "users", currentUser.uid), {
+        savedJobIds: [...saved], updatedAt: fb.fs.serverTimestamp()
+      });
+      if (profile) profile.savedJobIds = [...saved];
+    } catch (err) { console.warn("Saved jobs sync failed", err); }
+  }
+}
+
+/* ---------------- Events ---------------- */
+$("#navToggle").addEventListener("click", () => {
   const nav = $("#mainNav"); const open = nav.classList.toggle("open");
   $("#navToggle").setAttribute("aria-expanded", String(open));
 });
-$$("#mainNav a").forEach(a=>a.addEventListener("click", ()=> $("#mainNav").classList.remove("open")));
+$$("#mainNav a").forEach(a => a.addEventListener("click", () => $("#mainNav").classList.remove("open")));
 
-$("#heroSearch").addEventListener("submit", e=>{
+$("#signInBtn").addEventListener("click", () => openAuth("regular"));
+$("#heroSignInBtn")?.addEventListener("click", () => openAuth("create"));
+$("#signOutBtn").addEventListener("click", async () => {
+  if (fb) await fb.authMod.signOut(fb.auth).catch(() => {});
+  currentUser = null; profile = null; mySubmissions = [];
+  renderAccount(); renderMySubmissions(); renderJobs();
+});
+$$("[data-auth-tab]").forEach(btn => btn.addEventListener("click", () => switchAuthTab(btn.dataset.authTab)));
+$("#authClose").addEventListener("click", closeAuth);
+$("#authModal").addEventListener("click", e => { if (e.target.id === "authModal") closeAuth(); });
+$("#panel-regular").addEventListener("submit", e => { e.preventDefault(); emailSignIn(e.target, "regular"); });
+$("#panel-employee").addEventListener("submit", e => { e.preventDefault(); emailSignIn(e.target, "employee"); });
+$("#panel-create").addEventListener("submit", e => { e.preventDefault(); createAccount(e.target); });
+$$("[data-google]").forEach(btn => btn.addEventListener("click", () => googleSignIn(btn.dataset.google === "employee" ? "employee" : "regular")));
+
+$("#heroSearch").addEventListener("submit", e => {
   e.preventDefault();
-  $("#filterKeyword").value = [$("#heroKeyword").value, $("#heroLocation").value].filter(Boolean).join(" ").trim();
-  // Location/category words may not all match one field; keep keyword primary if both given.
-  if($("#heroKeyword").value.trim()) $("#filterKeyword").value = $("#heroKeyword").value.trim();
+  $("#filterKeyword").value = $("#heroKeyword").value.trim() || $("#heroLocation").value.trim();
   renderJobs();
-  document.getElementById("jobs").scrollIntoView({behavior:"smooth"});
+  document.getElementById("jobs").scrollIntoView({ behavior: "smooth" });
 });
-["filterKeyword","filterCategory","filterType","filterSort","savedOnly"].forEach(id=>{
-  $("#"+id).addEventListener("input", renderJobs);
-  $("#"+id).addEventListener("change", renderJobs);
+["filterKeyword", "filterCategory", "filterType", "filterSort", "savedOnly"].forEach(id => {
+  $("#" + id).addEventListener("input", renderJobs);
+  $("#" + id).addEventListener("change", renderJobs);
 });
-$$('input[name="benefit"]', $("#jobFilters")).forEach(i=>i.addEventListener("change", renderJobs));
-$("#clearFilters").addEventListener("click", ()=>{
-  $("#filterKeyword").value=""; $("#filterCategory").value=""; $("#filterType").value="";
-  $("#filterSort").value="newest"; $("#savedOnly").checked=false;
-  $$('input[name="benefit"]', $("#jobFilters")).forEach(i=>i.checked=false);
+$$('input[name="benefit"]', $("#jobFilters")).forEach(i => i.addEventListener("change", renderJobs));
+$("#clearFilters").addEventListener("click", () => {
+  $("#filterKeyword").value = ""; $("#filterCategory").value = ""; $("#filterType").value = "";
+  $("#filterSort").value = "newest"; $("#savedOnly").checked = false;
+  $$('input[name="benefit"]', $("#jobFilters")).forEach(i => i.checked = false);
   renderJobs();
 });
-$("#jobList").addEventListener("click", e=>{
+$("#jobList").addEventListener("click", e => {
   const saveBtn = e.target.closest("[data-save]");
   const applyBtn = e.target.closest("[data-apply]");
-  if(saveBtn){
-    const id = saveBtn.dataset.save;
-    saved.has(id) ? saved.delete(id) : saved.add(id);
-    store.set("uw_saved", [...saved]); renderJobs();
-  }
-  if(applyBtn) openJob(applyBtn.dataset.apply);
+  if (saveBtn) toggleSaved(saveBtn.dataset.save);
+  if (applyBtn) openJob(applyBtn.dataset.apply);
 });
 $("#modalClose").addEventListener("click", closeModal);
-$("#jobModal").addEventListener("click", e=>{ if(e.target.id==="jobModal") closeModal(); });
-document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeModal(); });
+$("#jobModal").addEventListener("click", e => { if (e.target.id === "jobModal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeModal(); closeAuth(); } });
 
-["dirSearch","dirCategory"].forEach(id=>{
-  $("#"+id).addEventListener("input", renderDirectory);
-  $("#"+id).addEventListener("change", renderDirectory);
+["dirSearch", "dirCategory"].forEach(id => {
+  $("#" + id).addEventListener("input", renderDirectory);
+  $("#" + id).addEventListener("change", renderDirectory);
 });
 
-$("#resumeForm").addEventListener("submit", e=>{
-  e.preventDefault();
-  const d = resumeDataFromForm();
-  store.set("uw_resume", d); renderResume(d);
-  $("#resumeMsg").textContent = "Draft saved in this browser.";
-});
-$("#resumeForm").addEventListener("input", ()=> renderResume(resumeDataFromForm()));
-$("#printResume").addEventListener("click", ()=>{
-  const d = resumeDataFromForm(); store.set("uw_resume", d); renderResume(d); window.print();
-});
-
-$("#postJobForm").addEventListener("submit", e=>{
+$("#postJobForm").addEventListener("submit", async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
-  const job = {id:"local-"+Date.now(),pending:true,title:fd.get("title"),company:fd.get("company"),
-    location:fd.get("location"),category:fd.get("category"),type:fd.get("type"),salary:fd.get("salary"),
-    benefits:fd.getAll("benefit"),description:fd.get("description"),posted:new Date().toISOString().slice(0,10)};
-  userJobs.unshift(job); store.set("uw_userJobs", userJobs);
-  renderJobs(); e.target.reset();
-  $("#postJobMsg").textContent = "Job saved locally as Pending review and shown in the jobs board.";
-  document.getElementById("jobs").scrollIntoView({behavior:"smooth"});
+  const ok = await submitPending("jobs", {
+    title: fd.get("title"), company: fd.get("company"), location: fd.get("location"),
+    category: fd.get("category"), type: fd.get("type"), salary: fd.get("salary"),
+    benefits: fd.getAll("benefit"), description: fd.get("description")
+  }, $("#postJobMsg"), "Job submitted for review. It will appear publicly only after approval.");
+  if (ok) e.target.reset();
 });
-$("#addCompanyForm").addEventListener("submit", e=>{
+$("#addCompanyForm").addEventListener("submit", async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
-  const co = {id:"local-co-"+Date.now(),pending:true,name:fd.get("name"),category:fd.get("category"),
-    location:fd.get("location"),website:fd.get("website"),about:fd.get("about"),benefits:[]};
-  userCompanies.unshift(co); store.set("uw_userCompanies", userCompanies);
-  renderCompanies(); updateStats(); e.target.reset();
-  $("#addCompanyMsg").textContent = "Company saved locally as Pending review and shown in Companies.";
-  document.getElementById("companies").scrollIntoView({behavior:"smooth"});
+  const ok = await submitPending("companies", {
+    name: fd.get("name"), category: fd.get("category"), location: fd.get("location"),
+    website: fd.get("website"), about: fd.get("about"), benefits: fd.getAll("benefit")
+  }, $("#addCompanyMsg"), "Company submitted for review. It will appear publicly only after approval.");
+  if (ok) e.target.reset();
 });
-$("#alertForm").addEventListener("submit", e=>{
+$("#addDirectoryForm").addEventListener("submit", async e => {
   e.preventDefault();
   const fd = new FormData(e.target);
-  const alerts = store.get("uw_alerts", []);
-  alerts.push({email:fd.get("email"),keywords:fd.get("keywords"),at:new Date().toISOString()});
-  store.set("uw_alerts", alerts); e.target.reset();
-  $("#alertMsg").textContent = "Job alert saved in this browser. Email alerts come with real accounts.";
+  const ok = await submitPending("directory", {
+    name: fd.get("name"), category: fd.get("category"), location: fd.get("location"),
+    link: fd.get("link"), description: fd.get("description")
+  }, $("#addDirectoryMsg"), "Directory listing submitted for review. It will appear publicly only after approval.");
+  if (ok) e.target.reset();
+});
+$("#addEventForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const fd = new FormData(e.target);
+  const ok = await submitPending("events", {
+    title: fd.get("title"), when: fd.get("when"), where: fd.get("where"),
+    price: fd.get("price"), link: fd.get("link"), description: fd.get("description")
+  }, $("#addEventMsg"), "Event submitted for review. It will appear publicly only after approval.");
+  if (ok) e.target.reset();
 });
 
-renderJobs(); renderCompanies(); renderDeals(); renderDirectory(); renderEvents(); renderStories(); loadResume(); updateStats();
+$("#alertForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = $("#alertMsg");
+  if (!requireSignedIn(msg)) return;
+  const fd = new FormData(e.target);
+  try {
+    await fb.fs.addDoc(fb.fs.collection(fb.db, "jobAlerts"), {
+      ownerUid: currentUser.uid, email: fd.get("email"), keywords: fd.get("keywords"),
+      status: "active", createdAt: fb.fs.serverTimestamp()
+    });
+    msg.textContent = "Job alert saved to your account.";
+    e.target.reset();
+  } catch (err) { msg.textContent = friendlyError(err); }
+});
+
+$("#refreshReview").addEventListener("click", loadReviewQueue);
+$("#reviewList").addEventListener("click", e => {
+  const btn = e.target.closest("[data-review]");
+  if (btn) reviewItem(btn.dataset.collection, btn.dataset.id, btn.dataset.review);
+});
+
+/* ---------------- Init ---------------- */
+renderJobs(); renderCompanies(); renderDeals(); renderDirectory(); renderEvents();
+renderAccount(); updateStats();
+initFirebase().catch(err => {
+  console.warn("UmmahWorks Firebase init failed", err);
+  $("#setupBanner").hidden = false;
+  $("#setupBanner").innerHTML = "<strong>Accounts could not load.</strong> You can still browse UmmahWorks.";
+});
