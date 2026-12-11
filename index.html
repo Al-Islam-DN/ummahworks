@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UmmahWorks — Jobs, businesses, and barakah for the Ummah</title>
+<meta name="description" content="UmmahWorks by Al-Islam MD: prayer-friendly jobs, Muslim companies, a business directory, products and deals, events, courses, and a free resume builder.">
+<link rel="canonical" href="https://al-islam-dn.github.io/ummahworks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="UmmahWorks">
+<meta property="og:title" content="UmmahWorks — Jobs, businesses, and barakah for the Ummah">
+<meta property="og:description" content="Prayer-friendly jobs, Muslim companies, a business directory, products and deals, events, courses, and a free resume builder. By Al-Islam MD.">
+<meta property="og:url" content="https://al-islam-dn.github.io/ummahworks/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="UmmahWorks — Jobs, businesses, and barakah for the Ummah">
+<meta name="twitter:description" content="Prayer-friendly jobs, Muslim companies, a business directory, and a free resume builder. By Al-Islam MD.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23052e22'/%3E%3Cpath d='M18 14v20a14 14 0 0 0 28 0V14h-8v20a6 6 0 0 1-12 0V14z' fill='%23d4af37'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="UmmahWorks home">
+      <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#d4af37"/><path d="M18 14v20a14 14 0 0 0 28 0V14h-8v20a6 6 0 0 1-12 0V14z" fill="#052e22"/></svg>
+      <span>Ummah<strong>Works</strong></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu">Menu</button>
+    <nav id="mainNav" class="main-nav" aria-label="Main navigation">
+      <a href="#jobs">Jobs</a>
+      <a href="#companies">Companies</a>
+      <a href="#directory">Directory</a>
+      <a href="#events">Events &amp; Courses</a>
+      <a href="#resume">Resume</a>
+      <a href="#post-job" class="nav-cta">Post a Job</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">By Al-Islam MD · Muslim Developers</p>
+      <h1>Jobs, businesses, and barakah for the Ummah.</h1>
+      <p class="hero-copy">Find prayer-friendly work, discover Muslim companies, list your masjid, madrasah, school, shop, or service, and build a clean resume — all in one place.</p>
+      <form class="hero-search" id="heroSearch" role="search">
+        <div>
+          <label for="heroKeyword">Keyword</label>
+          <input id="heroKeyword" type="search" placeholder="Teacher, developer, designer…" autocomplete="off">
+        </div>
+        <div>
+          <label for="heroLocation">Location or category</label>
+          <input id="heroLocation" type="search" placeholder="Remote, New York, Education…" autocomplete="off">
+        </div>
+        <button class="btn btn-gold" type="submit">Search jobs</button>
+      </form>
+      <div class="hero-actions">
+        <a class="btn btn-outline-light" href="#post-job">I am hiring</a>
+        <a class="btn btn-outline-light" href="#resume">Build my resume</a>
+        <span class="saved-pill" aria-live="polite">Saved jobs: <strong id="savedCount">0</strong></span>
+      </div>
+    </div>
+    <aside class="hero-card" aria-label="Featured company">
+      <p class="card-label">Featured company</p>
+      <h2>Al-Islam MD</h2>
+      <p>Muslim-led web development for masjids, madrasahs, schools, nonprofits, and businesses. Home of the free Al-Quran Al Ghani website.</p>
+      <ul class="check-list">
+        <li>Business websites from $100</li>
+        <li>Hifz, Madrasah &amp; School websites $50–$100+</li>
+        <li>Developing Webskill Course $50</li>
+      </ul>
+      <a class="btn btn-gold" href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Visit Al-Islam MD</a>
+    </aside>
+  </div>
+  <div class="wrap stats" aria-label="Platform statistics">
+    <div><strong id="statJobs">0</strong><span>jobs listed*</span></div>
+    <div><strong id="statCompanies">0</strong><span>companies*</span></div>
+    <div><strong id="statDirectory">0</strong><span>directory listings*</span></div>
+    <div><strong>4</strong><span>prayer-friendly filters</span></div>
+  </div>
+  <p class="wrap demo-note">* First-version demo counts include clearly labeled sample listings so you can test every feature. Al-Islam MD offers and prices are real.</p>
+</section>
+
+<section class="section" id="jobs">
+  <div class="wrap">
+    <div class="section-head">
+      <div><p class="eyebrow dark">Jobs board</p><h2>Prayer-friendly jobs</h2></div>
+      <label class="toggle"><input type="checkbox" id="savedOnly"> Saved only</label>
+    </div>
+    <form class="filters" id="jobFilters" aria-label="Job filters">
+      <div><label for="filterKeyword">Search</label><input id="filterKeyword" type="search" placeholder="Title, company, skill"></div>
+      <div><label for="filterCategory">Category</label>
+        <select id="filterCategory"><option value="">All categories</option><option>Education</option><option>Technology</option><option>Design</option><option>Operations</option><option>Community</option><option>Healthcare</option><option>Business</option></select></div>
+      <div><label for="filterType">Work type</label>
+        <select id="filterType"><option value="">All types</option><option>Remote</option><option>Hybrid</option><option>On-site</option></select></div>
+      <div><label for="filterSort">Sort</label>
+        <select id="filterSort"><option value="newest">Newest first</option><option value="title">Title A–Z</option><option value="company">Company A–Z</option></select></div>
+      <fieldset class="benefit-filters">
+        <legend>Prayer-friendly benefits</legend>
+        <label><input type="checkbox" name="benefit" value="Jumu'ah time"> Jumu'ah time</label>
+        <label><input type="checkbox" name="benefit" value="Prayer breaks"> Prayer breaks</label>
+        <label><input type="checkbox" name="benefit" value="Eid off"> Eid off</label>
+        <label><input type="checkbox" name="benefit" value="Halal workplace"> Halal workplace</label>
+      </fieldset>
+      <button class="btn btn-emerald" type="button" id="clearFilters">Clear filters</button>
+    </form>
+    <p id="jobResultCount" class="result-count" aria-live="polite"></p>
+    <div id="jobList" class="card-grid"></div>
+    <p id="noJobs" class="empty" hidden>No jobs match those filters yet. Try clearing a filter, or post the first real job below.</p>
+  </div>
+</section>
+
+<section class="section alt" id="companies">
+  <div class="wrap">
+    <p class="eyebrow dark">Companies</p><h2>Muslim companies and sponsors</h2>
+    <p class="section-copy">Verified-style profiles with products, deals, and prayer-friendly benefits. Sample profiles are labeled until real companies join.</p>
+    <div id="companyList" class="card-grid"></div>
+  </div>
+</section>
+
+<section class="section" id="deals">
+  <div class="wrap">
+    <p class="eyebrow dark">Products &amp; deals</p><h2>Real offers from Al-Islam MD</h2>
+    <div id="dealList" class="deal-grid"></div>
+  </div>
+</section>
+
+<section class="section alt" id="directory">
+  <div class="wrap">
+    <p class="eyebrow dark">Business directory</p><h2>Find masjids, schools, shops, and services</h2>
+    <form class="filters compact" aria-label="Directory filters">
+      <div><label for="dirSearch">Search directory</label><input id="dirSearch" type="search" placeholder="Name, city, service"></div>
+      <div><label for="dirCategory">Category</label>
+        <select id="dirCategory"><option value="">All categories</option><option>Masjid</option><option>Madrasah</option><option>School</option><option>Shop</option><option>Developer / Freelancer</option><option>Nonprofit</option><option>Web Development</option></select></div>
+    </form>
+    <div id="directoryList" class="card-grid"></div>
+    <p id="noDirectory" class="empty" hidden>No directory listings match yet.</p>
+  </div>
+</section>
+
+<section class="section" id="events">
+  <div class="wrap">
+    <p class="eyebrow dark">Events &amp; courses</p><h2>Learn, meet, and grow</h2>
+    <div id="eventList" class="card-grid"></div>
+  </div>
+</section>
+
+<section class="section alt" id="resume">
+  <div class="wrap">
+    <p class="eyebrow dark">Free resume builder</p><h2>Build a clean resume in minutes</h2>
+    <p class="section-copy">Your draft saves in this browser only. Print or save as PDF when it looks right.</p>
+    <div class="two-col">
+      <form id="resumeForm" class="panel-form">
+        <label>Full name <input name="name" required placeholder="Your name"></label>
+        <label>Job title <input name="title" placeholder="Quran Teacher / Web Developer"></label>
+        <label>Email <input name="email" type="email" placeholder="you@example.com"></label>
+        <label>Location <input name="location" placeholder="City, State"></label>
+        <label>Skills <textarea name="skills" rows="3" placeholder="Teaching, HTML, customer service…"></textarea></label>
+        <label>Experience <textarea name="experience" rows="4" placeholder="Role, place, years, what you did…"></textarea></label>
+        <label>Education <textarea name="education" rows="3" placeholder="School, course, certificate…"></textarea></label>
+        <fieldset><legend>Prayer-friendly preferences</legend>
+          <label class="inline"><input type="checkbox" name="pref" value="Jumu'ah time"> Jumu'ah time</label>
+          <label class="inline"><input type="checkbox" name="pref" value="Prayer breaks"> Prayer breaks</label>
+          <label class="inline"><input type="checkbox" name="pref" value="Eid off"> Eid off</label>
+          <label class="inline"><input type="checkbox" name="pref" value="Halal workplace"> Halal workplace</label>
+        </fieldset>
+        <div class="form-actions">
+          <button class="btn btn-emerald" type="submit">Update preview</button>
+          <button class="btn btn-gold" type="button" id="printResume">Print / PDF</button>
+        </div>
+        <p class="form-msg" id="resumeMsg" aria-live="polite"></p>
+      </form>
+      <article id="resumePreview" class="resume-preview" aria-label="Resume preview"></article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="post-job">
+  <div class="wrap">
+    <p class="eyebrow dark">For employers</p><h2>Post a job or add your company</h2>
+    <p class="section-copy">In this first version, submissions save in your browser and appear below as <strong>Pending review</strong>. Real accounts, moderation, and a shared database are the next step.</p>
+    <div class="two-col">
+      <form id="postJobForm" class="panel-form">
+        <h3>Post a job</h3>
+        <label>Job title <input name="title" required></label>
+        <label>Company <input name="company" required></label>
+        <label>Location <input name="location" required placeholder="Remote / City, State"></label>
+        <label>Category <select name="category"><option>Education</option><option>Technology</option><option>Design</option><option>Operations</option><option>Community</option><option>Healthcare</option><option>Business</option></select></label>
+        <label>Work type <select name="type"><option>Remote</option><option>Hybrid</option><option>On-site</option></select></label>
+        <label>Salary range <input name="salary" placeholder="$50k–$70k / $25 per hour"></label>
+        <fieldset><legend>Benefits</legend>
+          <label class="inline"><input type="checkbox" name="benefit" value="Jumu'ah time"> Jumu'ah time</label>
+          <label class="inline"><input type="checkbox" name="benefit" value="Prayer breaks"> Prayer breaks</label>
+          <label class="inline"><input type="checkbox" name="benefit" value="Eid off"> Eid off</label>
+          <label class="inline"><input type="checkbox" name="benefit" value="Halal workplace"> Halal workplace</label>
+        </fieldset>
+        <label>Description <textarea name="description" rows="4" required></textarea></label>
+        <button class="btn btn-gold" type="submit">Submit job for review</button>
+        <p class="form-msg" id="postJobMsg" aria-live="polite"></p>
+      </form>
+      <form id="addCompanyForm" class="panel-form">
+        <h3>Add a company</h3>
+        <label>Company name <input name="name" required></label>
+        <label>Category <input name="category" required placeholder="Education, Technology, Retail…"></label>
+        <label>Location <input name="location" placeholder="City, State / Remote"></label>
+        <label>Website <input name="website" type="url" placeholder="https://…"></label>
+        <label>About <textarea name="about" rows="4" required></textarea></label>
+        <button class="btn btn-emerald" type="submit">Submit company for review</button>
+        <p class="form-msg" id="addCompanyMsg" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="stories">
+  <div class="wrap">
+    <p class="eyebrow dark">Community</p><h2>Success stories</h2>
+    <div id="storyList" class="card-grid"></div>
+  </div>
+</section>
+
+<section class="section" id="alerts">
+  <div class="wrap two-col">
+    <div>
+      <p class="eyebrow dark">Job alerts</p><h2>Never miss a prayer-friendly job</h2>
+      <p class="section-copy">Save an alert in this browser for now. Email alerts arrive with real accounts.</p>
+      <form id="alertForm" class="panel-form">
+        <label>Email <input name="email" type="email" required placeholder="you@example.com"></label>
+        <label>Keywords <input name="keywords" placeholder="teacher, remote, developer"></label>
+        <button class="btn btn-gold" type="submit">Save job alert</button>
+        <p class="form-msg" id="alertMsg" aria-live="polite"></p>
+      </form>
+    </div>
+    <div>
+      <p class="eyebrow dark">FAQ</p><h2>Questions</h2>
+      <details><summary>Is UmmahWorks free?</summary><p>Yes. Browsing jobs, saving jobs, and building a resume are free in this first version.</p></details>
+      <details><summary>What does prayer-friendly mean?</summary><p>Employers can tag Jumu'ah time, prayer breaks, Eid off, and halal workplace so job seekers can filter for what matters.</p></details>
+      <details><summary>Are the sample jobs real?</summary><p>No. Sample jobs, companies, events, and stories are clearly labeled Sample so the platform can be tested honestly before real listings arrive.</p></details>
+      <details><summary>How do I list my business?</summary><p>Use Add a Company above. In this version it saves locally as Pending review; shared accounts and moderation are next.</p></details>
+      <details><summary>Who built UmmahWorks?</summary><p>Al-Islam MD, Muslim Developers — builders of Al-Quran Al Ghani and websites for the Ummah.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap">
+    <h2>Hiring for the Ummah?</h2>
+    <p>Post a prayer-friendly job and reach Muslim talent who care about faith and work.</p>
+    <a class="btn btn-gold" href="#post-job">Post a job free</a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-brand">UmmahWorks</p>
+      <p>Jobs, businesses, and barakah for the Ummah.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="#jobs">Jobs</a><a href="#companies">Companies</a><a href="#directory">Directory</a><a href="#resume">Resume</a><a href="#post-job">Post a Job</a>
+    </nav>
+    <div>
+      <p>Made by <a href="https://al-islam-md.netlify.app" target="_blank" rel="noopener">Al-Islam MD</a></p>
+      <p>Free Quran website: <a href="https://al-quran-al-ghani.vercel.app" target="_blank" rel="noopener">Al-Quran Al Ghani</a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="modal-backdrop" id="jobModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" id="modalClose" aria-label="Close job details">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
